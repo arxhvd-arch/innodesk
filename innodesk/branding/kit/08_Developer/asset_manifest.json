@@ -1,0 +1,1994 @@
+[
+  {
+    "path": "00_Preview/brand_overview.png",
+    "bytes": 162661
+  },
+  {
+    "path": "00_Preview/brand_overview.svg",
+    "bytes": 133500
+  },
+  {
+    "path": "01_Logos/editions/quick_support_dark.png",
+    "bytes": 32223
+  },
+  {
+    "path": "01_Logos/editions/quick_support_dark.svg",
+    "bytes": 5661
+  },
+  {
+    "path": "01_Logos/editions/quick_support_light.png",
+    "bytes": 34524
+  },
+  {
+    "path": "01_Logos/editions/quick_support_light.svg",
+    "bytes": 5661
+  },
+  {
+    "path": "01_Logos/editions/support_dark.png",
+    "bytes": 29471
+  },
+  {
+    "path": "01_Logos/editions/support_dark.svg",
+    "bytes": 4442
+  },
+  {
+    "path": "01_Logos/editions/support_light.png",
+    "bytes": 31862
+  },
+  {
+    "path": "01_Logos/editions/support_light.svg",
+    "bytes": 4442
+  },
+  {
+    "path": "01_Logos/endorsed_blue.png",
+    "bytes": 36416
+  },
+  {
+    "path": "01_Logos/endorsed_blue.svg",
+    "bytes": 9067
+  },
+  {
+    "path": "01_Logos/endorsed_dark.png",
+    "bytes": 37927
+  },
+  {
+    "path": "01_Logos/endorsed_dark.svg",
+    "bytes": 9132
+  },
+  {
+    "path": "01_Logos/endorsed_light.png",
+    "bytes": 40279
+  },
+  {
+    "path": "01_Logos/endorsed_light.svg",
+    "bytes": 9132
+  },
+  {
+    "path": "01_Logos/endorsed_mono_black.png",
+    "bytes": 36127
+  },
+  {
+    "path": "01_Logos/endorsed_mono_black.svg",
+    "bytes": 9067
+  },
+  {
+    "path": "01_Logos/endorsed_mono_white.png",
+    "bytes": 26422
+  },
+  {
+    "path": "01_Logos/endorsed_mono_white.svg",
+    "bytes": 9067
+  },
+  {
+    "path": "01_Logos/horizontal_blue.png",
+    "bytes": 23407
+  },
+  {
+    "path": "01_Logos/horizontal_blue.svg",
+    "bytes": 2540
+  },
+  {
+    "path": "01_Logos/horizontal_dark.png",
+    "bytes": 24878
+  },
+  {
+    "path": "01_Logos/horizontal_dark.svg",
+    "bytes": 2605
+  },
+  {
+    "path": "01_Logos/horizontal_light.png",
+    "bytes": 27149
+  },
+  {
+    "path": "01_Logos/horizontal_light.svg",
+    "bytes": 2605
+  },
+  {
+    "path": "01_Logos/horizontal_mono_black.png",
+    "bytes": 23210
+  },
+  {
+    "path": "01_Logos/horizontal_mono_black.svg",
+    "bytes": 2540
+  },
+  {
+    "path": "01_Logos/horizontal_mono_white.png",
+    "bytes": 17599
+  },
+  {
+    "path": "01_Logos/horizontal_mono_white.svg",
+    "bytes": 2540
+  },
+  {
+    "path": "01_Logos/stacked_blue.png",
+    "bytes": 31610
+  },
+  {
+    "path": "01_Logos/stacked_blue.svg",
+    "bytes": 9092
+  },
+  {
+    "path": "01_Logos/stacked_dark.png",
+    "bytes": 33491
+  },
+  {
+    "path": "01_Logos/stacked_dark.svg",
+    "bytes": 9157
+  },
+  {
+    "path": "01_Logos/stacked_light.png",
+    "bytes": 35414
+  },
+  {
+    "path": "01_Logos/stacked_light.svg",
+    "bytes": 9157
+  },
+  {
+    "path": "01_Logos/stacked_mono_black.png",
+    "bytes": 31173
+  },
+  {
+    "path": "01_Logos/stacked_mono_black.svg",
+    "bytes": 9092
+  },
+  {
+    "path": "01_Logos/stacked_mono_white.png",
+    "bytes": 23285
+  },
+  {
+    "path": "01_Logos/stacked_mono_white.svg",
+    "bytes": 9092
+  },
+  {
+    "path": "02_App_Icons/app/icon_1024.png",
+    "bytes": 31159
+  },
+  {
+    "path": "02_App_Icons/app/icon_128.png",
+    "bytes": 3108
+  },
+  {
+    "path": "02_App_Icons/app/icon_150.png",
+    "bytes": 3861
+  },
+  {
+    "path": "02_App_Icons/app/icon_16.png",
+    "bytes": 529
+  },
+  {
+    "path": "02_App_Icons/app/icon_20.png",
+    "bytes": 647
+  },
+  {
+    "path": "02_App_Icons/app/icon_24.png",
+    "bytes": 759
+  },
+  {
+    "path": "02_App_Icons/app/icon_256.png",
+    "bytes": 6656
+  },
+  {
+    "path": "02_App_Icons/app/icon_32.png",
+    "bytes": 956
+  },
+  {
+    "path": "02_App_Icons/app/icon_40.png",
+    "bytes": 1174
+  },
+  {
+    "path": "02_App_Icons/app/icon_48.png",
+    "bytes": 1323
+  },
+  {
+    "path": "02_App_Icons/app/icon_512.png",
+    "bytes": 14052
+  },
+  {
+    "path": "02_App_Icons/app/icon_64.png",
+    "bytes": 1695
+  },
+  {
+    "path": "02_App_Icons/app/icon_96.png",
+    "bytes": 2243
+  },
+  {
+    "path": "02_App_Icons/app/innodesk_app.ico",
+    "bytes": 19076
+  },
+  {
+    "path": "02_App_Icons/master/app.png",
+    "bytes": 22425
+  },
+  {
+    "path": "02_App_Icons/master/app.svg",
+    "bytes": 617
+  },
+  {
+    "path": "02_App_Icons/master/navy.png",
+    "bytes": 23681
+  },
+  {
+    "path": "02_App_Icons/master/navy.svg",
+    "bytes": 617
+  },
+  {
+    "path": "02_App_Icons/master/quick_support.png",
+    "bytes": 23609
+  },
+  {
+    "path": "02_App_Icons/master/quick_support.svg",
+    "bytes": 617
+  },
+  {
+    "path": "02_App_Icons/master/symbol_black.png",
+    "bytes": 13560
+  },
+  {
+    "path": "02_App_Icons/master/symbol_black.svg",
+    "bytes": 552
+  },
+  {
+    "path": "02_App_Icons/master/symbol_blue.png",
+    "bytes": 13713
+  },
+  {
+    "path": "02_App_Icons/master/symbol_blue.svg",
+    "bytes": 552
+  },
+  {
+    "path": "02_App_Icons/master/symbol_white.png",
+    "bytes": 11375
+  },
+  {
+    "path": "02_App_Icons/master/symbol_white.svg",
+    "bytes": 552
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_1024.png",
+    "bytes": 32736
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_128.png",
+    "bytes": 3272
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_150.png",
+    "bytes": 4054
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_16.png",
+    "bytes": 554
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_20.png",
+    "bytes": 697
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_24.png",
+    "bytes": 779
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_256.png",
+    "bytes": 6979
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_32.png",
+    "bytes": 1017
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_40.png",
+    "bytes": 1251
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_48.png",
+    "bytes": 1418
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_512.png",
+    "bytes": 14852
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_64.png",
+    "bytes": 1761
+  },
+  {
+    "path": "02_App_Icons/quick_support/icon_96.png",
+    "bytes": 2371
+  },
+  {
+    "path": "02_App_Icons/quick_support/innodesk_quick_support.ico",
+    "bytes": 19845
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/connecting.ico",
+    "bytes": 3765
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/connecting.svg",
+    "bytes": 375
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/connecting_16.png",
+    "bytes": 466
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/connecting_20.png",
+    "bytes": 596
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/connecting_24.png",
+    "bytes": 450
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/connecting_32.png",
+    "bytes": 832
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/connecting_48.png",
+    "bytes": 959
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/error.ico",
+    "bytes": 3675
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/error.svg",
+    "bytes": 375
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/error_16.png",
+    "bytes": 443
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/error_20.png",
+    "bytes": 583
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/error_24.png",
+    "bytes": 451
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/error_32.png",
+    "bytes": 819
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/error_48.png",
+    "bytes": 938
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/neutral.ico",
+    "bytes": 2474
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/neutral.svg",
+    "bytes": 283
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/neutral_16.png",
+    "bytes": 337
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/neutral_20.png",
+    "bytes": 409
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/neutral_24.png",
+    "bytes": 257
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/neutral_32.png",
+    "bytes": 533
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/neutral_48.png",
+    "bytes": 511
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/offline.ico",
+    "bytes": 3792
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/offline.svg",
+    "bytes": 375
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/offline_16.png",
+    "bytes": 466
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/offline_20.png",
+    "bytes": 602
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/offline_24.png",
+    "bytes": 454
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/offline_32.png",
+    "bytes": 854
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/offline_48.png",
+    "bytes": 965
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/ready.ico",
+    "bytes": 3715
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/ready.svg",
+    "bytes": 375
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/ready_16.png",
+    "bytes": 458
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/ready_20.png",
+    "bytes": 599
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/ready_24.png",
+    "bytes": 446
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/ready_32.png",
+    "bytes": 831
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/ready_48.png",
+    "bytes": 950
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/session.ico",
+    "bytes": 3765
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/session.svg",
+    "bytes": 375
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/session_16.png",
+    "bytes": 458
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/session_20.png",
+    "bytes": 594
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/session_24.png",
+    "bytes": 456
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/session_32.png",
+    "bytes": 839
+  },
+  {
+    "path": "03_Tray_Icons/dark_taskbar/session_48.png",
+    "bytes": 957
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/connecting.ico",
+    "bytes": 4642
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/connecting.svg",
+    "bytes": 375
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/connecting_16.png",
+    "bytes": 542
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/connecting_20.png",
+    "bytes": 686
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/connecting_24.png",
+    "bytes": 550
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/connecting_32.png",
+    "bytes": 967
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/connecting_48.png",
+    "bytes": 1094
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/error.ico",
+    "bytes": 4636
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/error.svg",
+    "bytes": 375
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/error_16.png",
+    "bytes": 546
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/error_20.png",
+    "bytes": 685
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/error_24.png",
+    "bytes": 544
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/error_32.png",
+    "bytes": 965
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/error_48.png",
+    "bytes": 1086
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/neutral.ico",
+    "bytes": 3508
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/neutral.svg",
+    "bytes": 283
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/neutral_16.png",
+    "bytes": 416
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/neutral_20.png",
+    "bytes": 569
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/neutral_24.png",
+    "bytes": 372
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/neutral_32.png",
+    "bytes": 720
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/neutral_48.png",
+    "bytes": 695
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/offline.ico",
+    "bytes": 4646
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/offline.svg",
+    "bytes": 375
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/offline_16.png",
+    "bytes": 529
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/offline_20.png",
+    "bytes": 684
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/offline_24.png",
+    "bytes": 550
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/offline_32.png",
+    "bytes": 965
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/offline_48.png",
+    "bytes": 1090
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/ready.ico",
+    "bytes": 4680
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/ready.svg",
+    "bytes": 375
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/ready_16.png",
+    "bytes": 539
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/ready_20.png",
+    "bytes": 689
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/ready_24.png",
+    "bytes": 545
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/ready_32.png",
+    "bytes": 973
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/ready_48.png",
+    "bytes": 1099
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/session.ico",
+    "bytes": 4612
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/session.svg",
+    "bytes": 375
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/session_16.png",
+    "bytes": 537
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/session_20.png",
+    "bytes": 686
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/session_24.png",
+    "bytes": 546
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/session_32.png",
+    "bytes": 967
+  },
+  {
+    "path": "03_Tray_Icons/light_taskbar/session_48.png",
+    "bytes": 1091
+  },
+  {
+    "path": "04_UI_Icons/accent/address-book.png",
+    "bytes": 982
+  },
+  {
+    "path": "04_UI_Icons/accent/address-book.svg",
+    "bytes": 283
+  },
+  {
+    "path": "04_UI_Icons/accent/arrow-right.png",
+    "bytes": 438
+  },
+  {
+    "path": "04_UI_Icons/accent/arrow-right.svg",
+    "bytes": 222
+  },
+  {
+    "path": "04_UI_Icons/accent/chat.png",
+    "bytes": 587
+  },
+  {
+    "path": "04_UI_Icons/accent/chat.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/accent/check.png",
+    "bytes": 457
+  },
+  {
+    "path": "04_UI_Icons/accent/check.svg",
+    "bytes": 213
+  },
+  {
+    "path": "04_UI_Icons/accent/chevron-down.png",
+    "bytes": 435
+  },
+  {
+    "path": "04_UI_Icons/accent/chevron-down.svg",
+    "bytes": 212
+  },
+  {
+    "path": "04_UI_Icons/accent/clipboard.png",
+    "bytes": 449
+  },
+  {
+    "path": "04_UI_Icons/accent/clipboard.svg",
+    "bytes": 243
+  },
+  {
+    "path": "04_UI_Icons/accent/clock.png",
+    "bytes": 1862
+  },
+  {
+    "path": "04_UI_Icons/accent/clock.svg",
+    "bytes": 252
+  },
+  {
+    "path": "04_UI_Icons/accent/close.png",
+    "bytes": 584
+  },
+  {
+    "path": "04_UI_Icons/accent/close.svg",
+    "bytes": 217
+  },
+  {
+    "path": "04_UI_Icons/accent/connect.png",
+    "bytes": 424
+  },
+  {
+    "path": "04_UI_Icons/accent/connect.svg",
+    "bytes": 232
+  },
+  {
+    "path": "04_UI_Icons/accent/copy.png",
+    "bytes": 447
+  },
+  {
+    "path": "04_UI_Icons/accent/copy.svg",
+    "bytes": 224
+  },
+  {
+    "path": "04_UI_Icons/accent/direct.png",
+    "bytes": 552
+  },
+  {
+    "path": "04_UI_Icons/accent/direct.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/accent/disconnect.png",
+    "bytes": 1440
+  },
+  {
+    "path": "04_UI_Icons/accent/disconnect.svg",
+    "bytes": 224
+  },
+  {
+    "path": "04_UI_Icons/accent/download.png",
+    "bytes": 587
+  },
+  {
+    "path": "04_UI_Icons/accent/download.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/accent/edit.png",
+    "bytes": 613
+  },
+  {
+    "path": "04_UI_Icons/accent/edit.svg",
+    "bytes": 231
+  },
+  {
+    "path": "04_UI_Icons/accent/eye.png",
+    "bytes": 1679
+  },
+  {
+    "path": "04_UI_Icons/accent/eye.svg",
+    "bytes": 262
+  },
+  {
+    "path": "04_UI_Icons/accent/folder.png",
+    "bytes": 468
+  },
+  {
+    "path": "04_UI_Icons/accent/folder.svg",
+    "bytes": 218
+  },
+  {
+    "path": "04_UI_Icons/accent/fullscreen.png",
+    "bytes": 400
+  },
+  {
+    "path": "04_UI_Icons/accent/fullscreen.svg",
+    "bytes": 237
+  },
+  {
+    "path": "04_UI_Icons/accent/history.png",
+    "bytes": 1719
+  },
+  {
+    "path": "04_UI_Icons/accent/history.svg",
+    "bytes": 239
+  },
+  {
+    "path": "04_UI_Icons/accent/home.png",
+    "bytes": 849
+  },
+  {
+    "path": "04_UI_Icons/accent/home.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/accent/info.png",
+    "bytes": 1778
+  },
+  {
+    "path": "04_UI_Icons/accent/info.svg",
+    "bytes": 256
+  },
+  {
+    "path": "04_UI_Icons/accent/keyboard.png",
+    "bytes": 386
+  },
+  {
+    "path": "04_UI_Icons/accent/keyboard.svg",
+    "bytes": 251
+  },
+  {
+    "path": "04_UI_Icons/accent/link.png",
+    "bytes": 1287
+  },
+  {
+    "path": "04_UI_Icons/accent/link.svg",
+    "bytes": 281
+  },
+  {
+    "path": "04_UI_Icons/accent/lock.png",
+    "bytes": 743
+  },
+  {
+    "path": "04_UI_Icons/accent/lock.svg",
+    "bytes": 245
+  },
+  {
+    "path": "04_UI_Icons/accent/minimize.png",
+    "bytes": 393
+  },
+  {
+    "path": "04_UI_Icons/accent/minimize.svg",
+    "bytes": 237
+  },
+  {
+    "path": "04_UI_Icons/accent/monitor.png",
+    "bytes": 398
+  },
+  {
+    "path": "04_UI_Icons/accent/monitor.svg",
+    "bytes": 227
+  },
+  {
+    "path": "04_UI_Icons/accent/moon.png",
+    "bytes": 1593
+  },
+  {
+    "path": "04_UI_Icons/accent/moon.svg",
+    "bytes": 229
+  },
+  {
+    "path": "04_UI_Icons/accent/mouse.png",
+    "bytes": 966
+  },
+  {
+    "path": "04_UI_Icons/accent/mouse.svg",
+    "bytes": 258
+  },
+  {
+    "path": "04_UI_Icons/accent/multi-monitor.png",
+    "bytes": 459
+  },
+  {
+    "path": "04_UI_Icons/accent/multi-monitor.svg",
+    "bytes": 241
+  },
+  {
+    "path": "04_UI_Icons/accent/network.png",
+    "bytes": 387
+  },
+  {
+    "path": "04_UI_Icons/accent/network.svg",
+    "bytes": 241
+  },
+  {
+    "path": "04_UI_Icons/accent/plus.png",
+    "bytes": 327
+  },
+  {
+    "path": "04_UI_Icons/accent/plus.svg",
+    "bytes": 213
+  },
+  {
+    "path": "04_UI_Icons/accent/refresh.png",
+    "bytes": 1500
+  },
+  {
+    "path": "04_UI_Icons/accent/refresh.svg",
+    "bytes": 267
+  },
+  {
+    "path": "04_UI_Icons/accent/relay.png",
+    "bytes": 597
+  },
+  {
+    "path": "04_UI_Icons/accent/relay.svg",
+    "bytes": 253
+  },
+  {
+    "path": "04_UI_Icons/accent/search.png",
+    "bytes": 1328
+  },
+  {
+    "path": "04_UI_Icons/accent/search.svg",
+    "bytes": 246
+  },
+  {
+    "path": "04_UI_Icons/accent/settings.png",
+    "bytes": 1736
+  },
+  {
+    "path": "04_UI_Icons/accent/settings.svg",
+    "bytes": 325
+  },
+  {
+    "path": "04_UI_Icons/accent/shield.png",
+    "bytes": 1555
+  },
+  {
+    "path": "04_UI_Icons/accent/shield.svg",
+    "bytes": 251
+  },
+  {
+    "path": "04_UI_Icons/accent/sun.png",
+    "bytes": 1301
+  },
+  {
+    "path": "04_UI_Icons/accent/sun.svg",
+    "bytes": 305
+  },
+  {
+    "path": "04_UI_Icons/accent/trash.png",
+    "bytes": 857
+  },
+  {
+    "path": "04_UI_Icons/accent/trash.svg",
+    "bytes": 250
+  },
+  {
+    "path": "04_UI_Icons/accent/unlock.png",
+    "bytes": 710
+  },
+  {
+    "path": "04_UI_Icons/accent/unlock.svg",
+    "bytes": 242
+  },
+  {
+    "path": "04_UI_Icons/accent/upload.png",
+    "bytes": 585
+  },
+  {
+    "path": "04_UI_Icons/accent/upload.svg",
+    "bytes": 233
+  },
+  {
+    "path": "04_UI_Icons/accent/user.png",
+    "bytes": 1357
+  },
+  {
+    "path": "04_UI_Icons/accent/user.svg",
+    "bytes": 262
+  },
+  {
+    "path": "04_UI_Icons/accent/volume.png",
+    "bytes": 1359
+  },
+  {
+    "path": "04_UI_Icons/accent/volume.svg",
+    "bytes": 253
+  },
+  {
+    "path": "04_UI_Icons/accent/warning.png",
+    "bytes": 1191
+  },
+  {
+    "path": "04_UI_Icons/accent/warning.svg",
+    "bytes": 230
+  },
+  {
+    "path": "04_UI_Icons/dark/address-book.png",
+    "bytes": 995
+  },
+  {
+    "path": "04_UI_Icons/dark/address-book.svg",
+    "bytes": 283
+  },
+  {
+    "path": "04_UI_Icons/dark/arrow-right.png",
+    "bytes": 440
+  },
+  {
+    "path": "04_UI_Icons/dark/arrow-right.svg",
+    "bytes": 222
+  },
+  {
+    "path": "04_UI_Icons/dark/chat.png",
+    "bytes": 577
+  },
+  {
+    "path": "04_UI_Icons/dark/chat.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/dark/check.png",
+    "bytes": 427
+  },
+  {
+    "path": "04_UI_Icons/dark/check.svg",
+    "bytes": 213
+  },
+  {
+    "path": "04_UI_Icons/dark/chevron-down.png",
+    "bytes": 404
+  },
+  {
+    "path": "04_UI_Icons/dark/chevron-down.svg",
+    "bytes": 212
+  },
+  {
+    "path": "04_UI_Icons/dark/clipboard.png",
+    "bytes": 443
+  },
+  {
+    "path": "04_UI_Icons/dark/clipboard.svg",
+    "bytes": 243
+  },
+  {
+    "path": "04_UI_Icons/dark/clock.png",
+    "bytes": 1843
+  },
+  {
+    "path": "04_UI_Icons/dark/clock.svg",
+    "bytes": 252
+  },
+  {
+    "path": "04_UI_Icons/dark/close.png",
+    "bytes": 560
+  },
+  {
+    "path": "04_UI_Icons/dark/close.svg",
+    "bytes": 217
+  },
+  {
+    "path": "04_UI_Icons/dark/connect.png",
+    "bytes": 418
+  },
+  {
+    "path": "04_UI_Icons/dark/connect.svg",
+    "bytes": 232
+  },
+  {
+    "path": "04_UI_Icons/dark/copy.png",
+    "bytes": 439
+  },
+  {
+    "path": "04_UI_Icons/dark/copy.svg",
+    "bytes": 224
+  },
+  {
+    "path": "04_UI_Icons/dark/direct.png",
+    "bytes": 551
+  },
+  {
+    "path": "04_UI_Icons/dark/direct.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/dark/disconnect.png",
+    "bytes": 1392
+  },
+  {
+    "path": "04_UI_Icons/dark/disconnect.svg",
+    "bytes": 224
+  },
+  {
+    "path": "04_UI_Icons/dark/download.png",
+    "bytes": 560
+  },
+  {
+    "path": "04_UI_Icons/dark/download.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/dark/edit.png",
+    "bytes": 597
+  },
+  {
+    "path": "04_UI_Icons/dark/edit.svg",
+    "bytes": 231
+  },
+  {
+    "path": "04_UI_Icons/dark/eye.png",
+    "bytes": 1628
+  },
+  {
+    "path": "04_UI_Icons/dark/eye.svg",
+    "bytes": 262
+  },
+  {
+    "path": "04_UI_Icons/dark/folder.png",
+    "bytes": 449
+  },
+  {
+    "path": "04_UI_Icons/dark/folder.svg",
+    "bytes": 218
+  },
+  {
+    "path": "04_UI_Icons/dark/fullscreen.png",
+    "bytes": 389
+  },
+  {
+    "path": "04_UI_Icons/dark/fullscreen.svg",
+    "bytes": 237
+  },
+  {
+    "path": "04_UI_Icons/dark/history.png",
+    "bytes": 1687
+  },
+  {
+    "path": "04_UI_Icons/dark/history.svg",
+    "bytes": 239
+  },
+  {
+    "path": "04_UI_Icons/dark/home.png",
+    "bytes": 825
+  },
+  {
+    "path": "04_UI_Icons/dark/home.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/dark/info.png",
+    "bytes": 1801
+  },
+  {
+    "path": "04_UI_Icons/dark/info.svg",
+    "bytes": 256
+  },
+  {
+    "path": "04_UI_Icons/dark/keyboard.png",
+    "bytes": 380
+  },
+  {
+    "path": "04_UI_Icons/dark/keyboard.svg",
+    "bytes": 251
+  },
+  {
+    "path": "04_UI_Icons/dark/link.png",
+    "bytes": 1251
+  },
+  {
+    "path": "04_UI_Icons/dark/link.svg",
+    "bytes": 281
+  },
+  {
+    "path": "04_UI_Icons/dark/lock.png",
+    "bytes": 732
+  },
+  {
+    "path": "04_UI_Icons/dark/lock.svg",
+    "bytes": 245
+  },
+  {
+    "path": "04_UI_Icons/dark/minimize.png",
+    "bytes": 385
+  },
+  {
+    "path": "04_UI_Icons/dark/minimize.svg",
+    "bytes": 237
+  },
+  {
+    "path": "04_UI_Icons/dark/monitor.png",
+    "bytes": 390
+  },
+  {
+    "path": "04_UI_Icons/dark/monitor.svg",
+    "bytes": 227
+  },
+  {
+    "path": "04_UI_Icons/dark/moon.png",
+    "bytes": 1579
+  },
+  {
+    "path": "04_UI_Icons/dark/moon.svg",
+    "bytes": 229
+  },
+  {
+    "path": "04_UI_Icons/dark/mouse.png",
+    "bytes": 945
+  },
+  {
+    "path": "04_UI_Icons/dark/mouse.svg",
+    "bytes": 258
+  },
+  {
+    "path": "04_UI_Icons/dark/multi-monitor.png",
+    "bytes": 453
+  },
+  {
+    "path": "04_UI_Icons/dark/multi-monitor.svg",
+    "bytes": 241
+  },
+  {
+    "path": "04_UI_Icons/dark/network.png",
+    "bytes": 375
+  },
+  {
+    "path": "04_UI_Icons/dark/network.svg",
+    "bytes": 241
+  },
+  {
+    "path": "04_UI_Icons/dark/plus.png",
+    "bytes": 314
+  },
+  {
+    "path": "04_UI_Icons/dark/plus.svg",
+    "bytes": 213
+  },
+  {
+    "path": "04_UI_Icons/dark/refresh.png",
+    "bytes": 1459
+  },
+  {
+    "path": "04_UI_Icons/dark/refresh.svg",
+    "bytes": 267
+  },
+  {
+    "path": "04_UI_Icons/dark/relay.png",
+    "bytes": 590
+  },
+  {
+    "path": "04_UI_Icons/dark/relay.svg",
+    "bytes": 253
+  },
+  {
+    "path": "04_UI_Icons/dark/search.png",
+    "bytes": 1308
+  },
+  {
+    "path": "04_UI_Icons/dark/search.svg",
+    "bytes": 246
+  },
+  {
+    "path": "04_UI_Icons/dark/settings.png",
+    "bytes": 1697
+  },
+  {
+    "path": "04_UI_Icons/dark/settings.svg",
+    "bytes": 325
+  },
+  {
+    "path": "04_UI_Icons/dark/shield.png",
+    "bytes": 1526
+  },
+  {
+    "path": "04_UI_Icons/dark/shield.svg",
+    "bytes": 251
+  },
+  {
+    "path": "04_UI_Icons/dark/sun.png",
+    "bytes": 1275
+  },
+  {
+    "path": "04_UI_Icons/dark/sun.svg",
+    "bytes": 305
+  },
+  {
+    "path": "04_UI_Icons/dark/trash.png",
+    "bytes": 854
+  },
+  {
+    "path": "04_UI_Icons/dark/trash.svg",
+    "bytes": 250
+  },
+  {
+    "path": "04_UI_Icons/dark/unlock.png",
+    "bytes": 707
+  },
+  {
+    "path": "04_UI_Icons/dark/unlock.svg",
+    "bytes": 242
+  },
+  {
+    "path": "04_UI_Icons/dark/upload.png",
+    "bytes": 553
+  },
+  {
+    "path": "04_UI_Icons/dark/upload.svg",
+    "bytes": 233
+  },
+  {
+    "path": "04_UI_Icons/dark/user.png",
+    "bytes": 1302
+  },
+  {
+    "path": "04_UI_Icons/dark/user.svg",
+    "bytes": 262
+  },
+  {
+    "path": "04_UI_Icons/dark/volume.png",
+    "bytes": 1312
+  },
+  {
+    "path": "04_UI_Icons/dark/volume.svg",
+    "bytes": 253
+  },
+  {
+    "path": "04_UI_Icons/dark/warning.png",
+    "bytes": 1173
+  },
+  {
+    "path": "04_UI_Icons/dark/warning.svg",
+    "bytes": 230
+  },
+  {
+    "path": "04_UI_Icons/light/address-book.png",
+    "bytes": 1008
+  },
+  {
+    "path": "04_UI_Icons/light/address-book.svg",
+    "bytes": 283
+  },
+  {
+    "path": "04_UI_Icons/light/arrow-right.png",
+    "bytes": 465
+  },
+  {
+    "path": "04_UI_Icons/light/arrow-right.svg",
+    "bytes": 222
+  },
+  {
+    "path": "04_UI_Icons/light/chat.png",
+    "bytes": 565
+  },
+  {
+    "path": "04_UI_Icons/light/chat.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/light/check.png",
+    "bytes": 473
+  },
+  {
+    "path": "04_UI_Icons/light/check.svg",
+    "bytes": 213
+  },
+  {
+    "path": "04_UI_Icons/light/chevron-down.png",
+    "bytes": 440
+  },
+  {
+    "path": "04_UI_Icons/light/chevron-down.svg",
+    "bytes": 212
+  },
+  {
+    "path": "04_UI_Icons/light/clipboard.png",
+    "bytes": 449
+  },
+  {
+    "path": "04_UI_Icons/light/clipboard.svg",
+    "bytes": 243
+  },
+  {
+    "path": "04_UI_Icons/light/clock.png",
+    "bytes": 1831
+  },
+  {
+    "path": "04_UI_Icons/light/clock.svg",
+    "bytes": 252
+  },
+  {
+    "path": "04_UI_Icons/light/close.png",
+    "bytes": 603
+  },
+  {
+    "path": "04_UI_Icons/light/close.svg",
+    "bytes": 217
+  },
+  {
+    "path": "04_UI_Icons/light/connect.png",
+    "bytes": 425
+  },
+  {
+    "path": "04_UI_Icons/light/connect.svg",
+    "bytes": 232
+  },
+  {
+    "path": "04_UI_Icons/light/copy.png",
+    "bytes": 447
+  },
+  {
+    "path": "04_UI_Icons/light/copy.svg",
+    "bytes": 224
+  },
+  {
+    "path": "04_UI_Icons/light/direct.png",
+    "bytes": 556
+  },
+  {
+    "path": "04_UI_Icons/light/direct.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/light/disconnect.png",
+    "bytes": 1442
+  },
+  {
+    "path": "04_UI_Icons/light/disconnect.svg",
+    "bytes": 224
+  },
+  {
+    "path": "04_UI_Icons/light/download.png",
+    "bytes": 579
+  },
+  {
+    "path": "04_UI_Icons/light/download.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/light/edit.png",
+    "bytes": 607
+  },
+  {
+    "path": "04_UI_Icons/light/edit.svg",
+    "bytes": 231
+  },
+  {
+    "path": "04_UI_Icons/light/eye.png",
+    "bytes": 1665
+  },
+  {
+    "path": "04_UI_Icons/light/eye.svg",
+    "bytes": 262
+  },
+  {
+    "path": "04_UI_Icons/light/folder.png",
+    "bytes": 467
+  },
+  {
+    "path": "04_UI_Icons/light/folder.svg",
+    "bytes": 218
+  },
+  {
+    "path": "04_UI_Icons/light/fullscreen.png",
+    "bytes": 393
+  },
+  {
+    "path": "04_UI_Icons/light/fullscreen.svg",
+    "bytes": 237
+  },
+  {
+    "path": "04_UI_Icons/light/history.png",
+    "bytes": 1709
+  },
+  {
+    "path": "04_UI_Icons/light/history.svg",
+    "bytes": 239
+  },
+  {
+    "path": "04_UI_Icons/light/home.png",
+    "bytes": 894
+  },
+  {
+    "path": "04_UI_Icons/light/home.svg",
+    "bytes": 236
+  },
+  {
+    "path": "04_UI_Icons/light/info.png",
+    "bytes": 1834
+  },
+  {
+    "path": "04_UI_Icons/light/info.svg",
+    "bytes": 256
+  },
+  {
+    "path": "04_UI_Icons/light/keyboard.png",
+    "bytes": 385
+  },
+  {
+    "path": "04_UI_Icons/light/keyboard.svg",
+    "bytes": 251
+  },
+  {
+    "path": "04_UI_Icons/light/link.png",
+    "bytes": 1285
+  },
+  {
+    "path": "04_UI_Icons/light/link.svg",
+    "bytes": 281
+  },
+  {
+    "path": "04_UI_Icons/light/lock.png",
+    "bytes": 762
+  },
+  {
+    "path": "04_UI_Icons/light/lock.svg",
+    "bytes": 245
+  },
+  {
+    "path": "04_UI_Icons/light/minimize.png",
+    "bytes": 398
+  },
+  {
+    "path": "04_UI_Icons/light/minimize.svg",
+    "bytes": 237
+  },
+  {
+    "path": "04_UI_Icons/light/monitor.png",
+    "bytes": 394
+  },
+  {
+    "path": "04_UI_Icons/light/monitor.svg",
+    "bytes": 227
+  },
+  {
+    "path": "04_UI_Icons/light/moon.png",
+    "bytes": 1584
+  },
+  {
+    "path": "04_UI_Icons/light/moon.svg",
+    "bytes": 229
+  },
+  {
+    "path": "04_UI_Icons/light/mouse.png",
+    "bytes": 952
+  },
+  {
+    "path": "04_UI_Icons/light/mouse.svg",
+    "bytes": 258
+  },
+  {
+    "path": "04_UI_Icons/light/multi-monitor.png",
+    "bytes": 457
+  },
+  {
+    "path": "04_UI_Icons/light/multi-monitor.svg",
+    "bytes": 241
+  },
+  {
+    "path": "04_UI_Icons/light/network.png",
+    "bytes": 387
+  },
+  {
+    "path": "04_UI_Icons/light/network.svg",
+    "bytes": 241
+  },
+  {
+    "path": "04_UI_Icons/light/plus.png",
+    "bytes": 331
+  },
+  {
+    "path": "04_UI_Icons/light/plus.svg",
+    "bytes": 213
+  },
+  {
+    "path": "04_UI_Icons/light/refresh.png",
+    "bytes": 1541
+  },
+  {
+    "path": "04_UI_Icons/light/refresh.svg",
+    "bytes": 267
+  },
+  {
+    "path": "04_UI_Icons/light/relay.png",
+    "bytes": 594
+  },
+  {
+    "path": "04_UI_Icons/light/relay.svg",
+    "bytes": 253
+  },
+  {
+    "path": "04_UI_Icons/light/search.png",
+    "bytes": 1361
+  },
+  {
+    "path": "04_UI_Icons/light/search.svg",
+    "bytes": 246
+  },
+  {
+    "path": "04_UI_Icons/light/settings.png",
+    "bytes": 1743
+  },
+  {
+    "path": "04_UI_Icons/light/settings.svg",
+    "bytes": 325
+  },
+  {
+    "path": "04_UI_Icons/light/shield.png",
+    "bytes": 1609
+  },
+  {
+    "path": "04_UI_Icons/light/shield.svg",
+    "bytes": 251
+  },
+  {
+    "path": "04_UI_Icons/light/sun.png",
+    "bytes": 1314
+  },
+  {
+    "path": "04_UI_Icons/light/sun.svg",
+    "bytes": 305
+  },
+  {
+    "path": "04_UI_Icons/light/trash.png",
+    "bytes": 835
+  },
+  {
+    "path": "04_UI_Icons/light/trash.svg",
+    "bytes": 250
+  },
+  {
+    "path": "04_UI_Icons/light/unlock.png",
+    "bytes": 726
+  },
+  {
+    "path": "04_UI_Icons/light/unlock.svg",
+    "bytes": 242
+  },
+  {
+    "path": "04_UI_Icons/light/upload.png",
+    "bytes": 584
+  },
+  {
+    "path": "04_UI_Icons/light/upload.svg",
+    "bytes": 233
+  },
+  {
+    "path": "04_UI_Icons/light/user.png",
+    "bytes": 1379
+  },
+  {
+    "path": "04_UI_Icons/light/user.svg",
+    "bytes": 262
+  },
+  {
+    "path": "04_UI_Icons/light/volume.png",
+    "bytes": 1372
+  },
+  {
+    "path": "04_UI_Icons/light/volume.svg",
+    "bytes": 253
+  },
+  {
+    "path": "04_UI_Icons/light/warning.png",
+    "bytes": 1249
+  },
+  {
+    "path": "04_UI_Icons/light/warning.svg",
+    "bytes": 230
+  },
+  {
+    "path": "05_Illustrations/dark/connected.png",
+    "bytes": 28149
+  },
+  {
+    "path": "05_Illustrations/dark/connected.svg",
+    "bytes": 1604
+  },
+  {
+    "path": "05_Illustrations/dark/connecting.png",
+    "bytes": 28636
+  },
+  {
+    "path": "05_Illustrations/dark/connecting.svg",
+    "bytes": 1636
+  },
+  {
+    "path": "05_Illustrations/dark/empty_address_book.png",
+    "bytes": 28965
+  },
+  {
+    "path": "05_Illustrations/dark/empty_address_book.svg",
+    "bytes": 1612
+  },
+  {
+    "path": "05_Illustrations/dark/empty_sessions.png",
+    "bytes": 28622
+  },
+  {
+    "path": "05_Illustrations/dark/empty_sessions.svg",
+    "bytes": 1020
+  },
+  {
+    "path": "05_Illustrations/dark/file_transfer.png",
+    "bytes": 27092
+  },
+  {
+    "path": "05_Illustrations/dark/file_transfer.svg",
+    "bytes": 955
+  },
+  {
+    "path": "05_Illustrations/dark/offline.png",
+    "bytes": 28966
+  },
+  {
+    "path": "05_Illustrations/dark/offline.svg",
+    "bytes": 1632
+  },
+  {
+    "path": "05_Illustrations/dark/permissions.png",
+    "bytes": 31840
+  },
+  {
+    "path": "05_Illustrations/dark/permissions.svg",
+    "bytes": 1117
+  },
+  {
+    "path": "05_Illustrations/dark/ready.png",
+    "bytes": 28636
+  },
+  {
+    "path": "05_Illustrations/dark/ready.svg",
+    "bytes": 1636
+  },
+  {
+    "path": "05_Illustrations/light/connected.png",
+    "bytes": 27494
+  },
+  {
+    "path": "05_Illustrations/light/connected.svg",
+    "bytes": 1604
+  },
+  {
+    "path": "05_Illustrations/light/connecting.png",
+    "bytes": 27296
+  },
+  {
+    "path": "05_Illustrations/light/connecting.svg",
+    "bytes": 1636
+  },
+  {
+    "path": "05_Illustrations/light/empty_address_book.png",
+    "bytes": 28040
+  },
+  {
+    "path": "05_Illustrations/light/empty_address_book.svg",
+    "bytes": 1612
+  },
+  {
+    "path": "05_Illustrations/light/empty_sessions.png",
+    "bytes": 28666
+  },
+  {
+    "path": "05_Illustrations/light/empty_sessions.svg",
+    "bytes": 1020
+  },
+  {
+    "path": "05_Illustrations/light/file_transfer.png",
+    "bytes": 25853
+  },
+  {
+    "path": "05_Illustrations/light/file_transfer.svg",
+    "bytes": 955
+  },
+  {
+    "path": "05_Illustrations/light/offline.png",
+    "bytes": 27619
+  },
+  {
+    "path": "05_Illustrations/light/offline.svg",
+    "bytes": 1632
+  },
+  {
+    "path": "05_Illustrations/light/permissions.png",
+    "bytes": 29444
+  },
+  {
+    "path": "05_Illustrations/light/permissions.svg",
+    "bytes": 1117
+  },
+  {
+    "path": "05_Illustrations/light/ready.png",
+    "bytes": 27296
+  },
+  {
+    "path": "05_Illustrations/light/ready.svg",
+    "bytes": 1636
+  },
+  {
+    "path": "06_Splash_Installer/installer_quick_support_banner_493x58.bmp",
+    "bytes": 85894
+  },
+  {
+    "path": "06_Splash_Installer/installer_quick_support_banner_493x58.png",
+    "bytes": 4520
+  },
+  {
+    "path": "06_Splash_Installer/installer_quick_support_banner_493x58.svg",
+    "bytes": 5792
+  },
+  {
+    "path": "06_Splash_Installer/installer_quick_support_dialog_493x312.bmp",
+    "bytes": 461814
+  },
+  {
+    "path": "06_Splash_Installer/installer_quick_support_dialog_493x312.png",
+    "bytes": 8330
+  },
+  {
+    "path": "06_Splash_Installer/installer_quick_support_dialog_493x312.svg",
+    "bytes": 8597
+  },
+  {
+    "path": "06_Splash_Installer/installer_support_banner_493x58.bmp",
+    "bytes": 85894
+  },
+  {
+    "path": "06_Splash_Installer/installer_support_banner_493x58.png",
+    "bytes": 4234
+  },
+  {
+    "path": "06_Splash_Installer/installer_support_banner_493x58.svg",
+    "bytes": 4575
+  },
+  {
+    "path": "06_Splash_Installer/installer_support_dialog_493x312.bmp",
+    "bytes": 461814
+  },
+  {
+    "path": "06_Splash_Installer/installer_support_dialog_493x312.png",
+    "bytes": 7736
+  },
+  {
+    "path": "06_Splash_Installer/installer_support_dialog_493x312.svg",
+    "bytes": 7375
+  },
+  {
+    "path": "06_Splash_Installer/splash_quick_support_dark_640x400.png",
+    "bytes": 34049
+  },
+  {
+    "path": "06_Splash_Installer/splash_quick_support_dark_640x400.svg",
+    "bytes": 20526
+  },
+  {
+    "path": "06_Splash_Installer/splash_quick_support_dark_960x540.png",
+    "bytes": 49188
+  },
+  {
+    "path": "06_Splash_Installer/splash_quick_support_dark_960x540.svg",
+    "bytes": 20499
+  },
+  {
+    "path": "06_Splash_Installer/splash_quick_support_light_640x400.png",
+    "bytes": 31155
+  },
+  {
+    "path": "06_Splash_Installer/splash_quick_support_light_640x400.svg",
+    "bytes": 20526
+  },
+  {
+    "path": "06_Splash_Installer/splash_quick_support_light_960x540.png",
+    "bytes": 45537
+  },
+  {
+    "path": "06_Splash_Installer/splash_quick_support_light_960x540.svg",
+    "bytes": 20499
+  },
+  {
+    "path": "06_Splash_Installer/splash_support_dark_640x400.png",
+    "bytes": 33515
+  },
+  {
+    "path": "06_Splash_Installer/splash_support_dark_640x400.svg",
+    "bytes": 19307
+  },
+  {
+    "path": "06_Splash_Installer/splash_support_dark_960x540.png",
+    "bytes": 48341
+  },
+  {
+    "path": "06_Splash_Installer/splash_support_dark_960x540.svg",
+    "bytes": 19275
+  },
+  {
+    "path": "06_Splash_Installer/splash_support_light_640x400.png",
+    "bytes": 30633
+  },
+  {
+    "path": "06_Splash_Installer/splash_support_light_640x400.svg",
+    "bytes": 19307
+  },
+  {
+    "path": "06_Splash_Installer/splash_support_light_960x540.png",
+    "bytes": 44717
+  },
+  {
+    "path": "06_Splash_Installer/splash_support_light_960x540.svg",
+    "bytes": 19275
+  },
+  {
+    "path": "07_Web/favicon.ico",
+    "bytes": 3629
+  },
+  {
+    "path": "07_Web/favicon.png",
+    "bytes": 4427
+  },
+  {
+    "path": "07_Web/favicon.svg",
+    "bytes": 617
+  },
+  {
+    "path": "07_Web/favicon_16.png",
+    "bytes": 529
+  },
+  {
+    "path": "07_Web/favicon_180.png",
+    "bytes": 4592
+  },
+  {
+    "path": "07_Web/favicon_192.png",
+    "bytes": 4427
+  },
+  {
+    "path": "07_Web/favicon_32.png",
+    "bytes": 956
+  },
+  {
+    "path": "07_Web/favicon_48.png",
+    "bytes": 1323
+  },
+  {
+    "path": "07_Web/favicon_512.png",
+    "bytes": 14052
+  },
+  {
+    "path": "07_Web/header_logo_dark.png",
+    "bytes": 15868
+  },
+  {
+    "path": "07_Web/header_logo_dark.svg",
+    "bytes": 2605
+  },
+  {
+    "path": "07_Web/header_logo_light.png",
+    "bytes": 17282
+  },
+  {
+    "path": "07_Web/header_logo_light.svg",
+    "bytes": 2605
+  },
+  {
+    "path": "07_Web/social_preview_dark_1200x630.png",
+    "bytes": 56225
+  },
+  {
+    "path": "07_Web/social_preview_dark_1200x630.svg",
+    "bytes": 28221
+  },
+  {
+    "path": "07_Web/social_preview_light_1200x630.png",
+    "bytes": 54551
+  },
+  {
+    "path": "07_Web/social_preview_light_1200x630.svg",
+    "bytes": 28221
+  },
+  {
+    "path": "08_Developer/asset_manifest.json",
+    "bytes": 37613
+  },
+  {
+    "path": "08_Developer/brand.css",
+    "bytes": 514
+  },
+  {
+    "path": "08_Developer/design_tokens.json",
+    "bytes": 769
+  },
+  {
+    "path": "08_Developer/innodesk_colors.dart",
+    "bytes": 895
+  },
+  {
+    "path": "README.md",
+    "bytes": 2280
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "brand": {
+    "name": "InnoDesk",
+    "tagline": "Remote Support. Simplified.",
+    "company": "Innobrains Technologies"
+  },
+  "light": {
+    "primary": "#245BEB",
+    "primaryHover": "#1D4ED8",
+    "navy": "#14213D",
+    "surface": "#FFFFFF",
+    "background": "#F5F7FB",
+    "text": "#172033",
+    "muted": "#64748B",
+    "border": "#E2E8F0",
+    "success": "#16A34A",
+    "warning": "#D97706",
+    "error": "#DC2626"
+  },
+  "dark": {
+    "primary": "#5B8CFF",
+    "background": "#0B1220",
+    "sidebar": "#101A2D",
+    "surface": "#152238",
+    "text": "#F1F5F9",
+    "muted": "#94A3B8",
+    "border": "#26354D"
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48
+  ],
+  "radius": {
+    "control": 6,
+    "card": 10,
+    "dialog": 14
+  }
+}

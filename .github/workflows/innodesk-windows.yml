@@ -81,6 +81,10 @@ jobs:
       INNODESK_RELAY_SERVER: ${{ vars.INNODESK_RELAY_SERVER }}
       INNODESK_SERVER_KEY: ${{ vars.INNODESK_SERVER_KEY }}
       INNODESK_CONFIG_VERSION: ${{ vars.INNODESK_CONFIG_VERSION }}
+      INNODESK_SUPPORT_PHONE: ${{ vars.INNODESK_SUPPORT_PHONE }}
+      INNODESK_SUPPORT_EMAIL: ${{ vars.INNODESK_SUPPORT_EMAIL }}
+      INNODESK_SUPPORT_WHATSAPP: ${{ vars.INNODESK_SUPPORT_WHATSAPP }}
+      INNODESK_SUPPORT_WEBSITE: ${{ vars.INNODESK_SUPPORT_WEBSITE }}
       EDITION_LABEL: ${{ matrix.edition == 'quick' && 'QuickSupport' || 'Support' }}
     steps:
       - name: Export GitHub Actions cache environment variables
@@ -134,6 +138,9 @@ jobs:
           if [[ "3.24.5" == ${{env.FLUTTER_VERSION}} ]]; then
             git apply flutter_3.24.4_dropdown_menu_enableFilter.diff
           fi
+
+      - name: Apply InnoDesk branding for this edition
+        run: python innodesk/scripts/apply_branding.py --edition ${{ matrix.edition }}
 
       - name: Get Flutter packages (lockfile enforced)
         working-directory: flutter

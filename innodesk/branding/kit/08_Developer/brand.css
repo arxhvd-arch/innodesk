@@ -1,0 +1,22 @@
+:root {
+  --inno-primary: #245BEB;
+  --inno-primaryHover: #1D4ED8;
+  --inno-navy: #14213D;
+  --inno-surface: #FFFFFF;
+  --inno-background: #F5F7FB;
+  --inno-text: #172033;
+  --inno-muted: #64748B;
+  --inno-border: #E2E8F0;
+  --inno-success: #16A34A;
+  --inno-warning: #D97706;
+  --inno-error: #DC2626;
+}
+[data-theme="dark"] {
+  --inno-primary: #5B8CFF;
+  --inno-background: #0B1220;
+  --inno-sidebar: #101A2D;
+  --inno-surface: #152238;
+  --inno-text: #F1F5F9;
+  --inno-muted: #94A3B8;
+  --inno-border: #26354D;
+}
