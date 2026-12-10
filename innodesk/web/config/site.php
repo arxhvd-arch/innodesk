@@ -15,6 +15,8 @@ return [
     'phone_e164' => '+923126525394',
     'whatsapp' => 'https://wa.me/923126525394',
     'version' => '1.0.0',
+    // Public installers are served through Cloudflare's cache (download.innobrains.pk, proxied).
+    'download_host' => rtrim(env('DOWNLOAD_HOST', 'https://download.innobrains.pk'), '/'),
     'platform' => 'Windows 10 and Windows 11 (64-bit)',
 
     'nav' => [

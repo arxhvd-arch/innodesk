@@ -3,6 +3,8 @@
   $s = config('site');
   $breadcrumbs = [['Home', '/'], ['Download', '/download']];
   $f = $release['files']['quick-exe'] ?? null;
+  // Versioned URL on the Cloudflare-cached download host: a new release gets a new cache key.
+  $dlUrl = $f ? $s['download_host'].$f['url'].'?v='.substr($f['sha256'], 0, 12) : null;
   $schema = [[
     '@type' => 'SoftwareApplication',
     'name' => 'InnoDesk Quick Support',
@@ -10,7 +12,7 @@
     'operatingSystem' => 'Windows 10, Windows 11',
     'softwareVersion' => $release['version'] ?? $s['version'],
     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'PKR'],
-    'downloadUrl' => $s['url'].($f['url'] ?? '/download'),
+    'downloadUrl' => $dlUrl ?? $s['url'].'/download',
     'fileSize' => $f ? round($f['size'] / 1048576, 1).' MB' : null,
     'publisher' => ['@id' => $s['url'].'/#org'],
   ]];
@@ -38,10 +40,15 @@
       </div>
       <p class="muted">Connects only to the Innobrains server and can only receive support; it cannot be used to connect to other computers.</p>
       @if ($f)
-        <a class="btn btn-primary btn-xl" href="{{ $f['url'] }}" download>
+        <a class="btn btn-primary btn-xl" href="{{ $dlUrl }}" download data-dl-size="{{ number_format($f['size'] / 1048576, 1) }} MB">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Download for Windows
         </a>
+        <div class="dl-status" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <div><b>Your download has started.</b> <span data-dl-msg></span><br>
+          <small>It appears in your browser's downloads (Ctrl + J). On a slow connection it can take a few minutes. Did nothing happen? <a href="{{ $dlUrl }}">Click here to download again</a> or WhatsApp us on {{ $s['phone_display'] }}.</small></div>
+        </div>
         <dl class="meta">
           <dt>Version</dt><dd>{{ $release['version'] }}@if(($release['environment'] ?? 'production') !== 'production') ({{ $release['environment'] }})@endif</dd>
           <dt>File</dt><dd>{{ basename($f['url']) }}</dd>

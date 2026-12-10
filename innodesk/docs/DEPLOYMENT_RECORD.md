@@ -69,3 +69,29 @@ ufw delete allow 21115/tcp; ufw delete allow 21116/tcp; ufw delete allow 21116/u
 - **No database:** the site uses no database, sessions or cookies.
 - **Backups:** each deploy archives the previous site to `/www/backup/innodesk-site/`, keeping the
   last 10.
+
+## 2026-12-10: download speed fixes
+
+**Problem.** Customers in Pakistan got about 25–35 KB/s from the Singapore server. Their own lines
+reach 2.1 MB/s to Google's CDN. The server showed more than 26,000 TCP retransmissions to one
+client, with a round trip of 330–380 ms. Chrome stayed at 0 bytes and the downloads were cancelled.
+
+1. **BBR congestion control** (owner approved):
+   - Files: `/etc/sysctl.d/99-innodesk-bbr.conf` (`tcp_congestion_control=bbr`,
+     `default_qdisc=fq`) and `/etc/modules-load.d/innodesk-bbr.conf`.
+   - Previous values: `cubic` / `fq_codel`, saved in `/root/innodesk-deploy/tcp-before-bbr.txt`.
+     Revert steps are written inside the sysctl file.
+   - Result: the same download went from 33 KB/s to 660–890 KB/s. All sites kept answering
+     normally.
+2. **Cloudflare-cached download host** `download.innobrains.pk` (DNS record proxied):
+   - nginx site `vhost/nginx/download.innobrains.pk.conf`. It serves only `/downloads/`
+     (`Cache-Control: public, max-age=86400`) and redirects everything else to the main site.
+   - The origin currently uses a self-signed certificate, which works because the zone's SSL
+     mode is "Full". Before switching the zone to "Full (strict)", replace it with a Cloudflare
+     Origin CA certificate.
+   - The website links to `https://download.innobrains.pk/downloads/<file>?v=<sha256[0:12]>`.
+     A new release changes the hash, so Cloudflare cannot serve a stale cached copy.
+   - Result: cache HIT from Karachi (KHI), with the 24.9 MB installer downloading in about 5 s
+     (4.8–5.9 MB/s). SHA-256 verified.
+   - Staff (Support edition) downloads stay on `innodesk.innobrains.pk/staff/`, behind basic
+     auth and not cached.

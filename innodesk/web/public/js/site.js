@@ -53,3 +53,18 @@
     }
   });
 })();
+
+// Download feedback: show that the download started (it can be slow on some connections).
+(function () {
+  document.querySelectorAll('a[data-dl-size]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var box = a.parentElement.querySelector('.dl-status');
+      if (!box) return;
+      box.hidden = false;
+      var msg = box.querySelector('[data-dl-msg]');
+      if (msg) msg.textContent = 'InnoDesk Quick Support, ' + a.getAttribute('data-dl-size') + '.';
+      a.classList.add('is-started');
+      a.lastChild.textContent = ' Downloading…';
+    });
+  });
+})();
