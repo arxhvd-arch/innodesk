@@ -1186,6 +1186,11 @@ fn process_software_update_check_response(bytes: Bytes) -> ResultType<()> {
 // Because the url is always `https://api.rustdesk.com/version/latest`.
 #[tokio::main(flavor = "current_thread")]
 pub async fn do_check_software_update() -> hbb_common::ResultType<()> {
+    // InnoDesk: never query RustDesk's update service; an unmodified RustDesk release must not
+    // replace InnoDesk. InnoDesk's signed update channel replaces this (see innodesk/docs).
+    if true {
+        hbb_common::bail!("Updates are distributed by Innobrains Technologies");
+    }
     let (request, url) =
         hbb_common::version_check_request(hbb_common::VER_TYPE_RUSTDESK_CLIENT.to_string());
     let proxy_conf = Config::get_socks();
@@ -2516,6 +2521,13 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
+    // InnoDesk: settings are compiled in (src/innodesk.rs). Upstream's signed custom.txt is not
+    // read, so no file placed next to the executable can rename or re-point the client.
+    crate::innodesk::apply();
+}
+
+#[allow(dead_code)]
+fn upstream_load_custom_client() {
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2614,6 +2626,15 @@ pub fn get_dst_align_rgba() -> usize {
 }
 
 pub fn read_custom_client(config: &str) {
+    // InnoDesk: custom client configs are refused; see load_custom_client.
+    if !config.is_empty() {
+        log::warn!("InnoDesk ignores custom client configuration");
+    }
+    crate::innodesk::apply();
+}
+
+#[allow(dead_code)]
+fn upstream_read_custom_client(config: &str) {
     let Ok(data) = decode64(config) else {
         log::error!("Failed to decode custom client config");
         return;

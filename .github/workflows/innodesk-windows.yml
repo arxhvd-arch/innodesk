@@ -13,12 +13,22 @@ name: InnoDesk Windows x64
 on:
   workflow_dispatch:
     inputs:
+      editions:
+        description: "Editions to build"
+        type: choice
+        options: [both, support, quick]
+        default: both
+      environment:
+        description: "development: server settings are defaults a tester may change; production: locked (needs the INNODESK_* repository variables)"
+        type: choice
+        options: [development, production]
+        default: development
       run-tests:
         description: "Run the Rust unit tests (adds about 20 minutes)"
         type: boolean
         default: false
       build-msi:
-        description: "Build the MSI installer"
+        description: "Build the MSI installer (Support edition only)"
         type: boolean
         default: true
 
@@ -49,14 +59,28 @@ jobs:
       target_version: Windows10
 
   build-windows-x64:
-    name: x86_64-pc-windows-msvc
+    name: ${{ matrix.edition }} x86_64-pc-windows-msvc
     needs: [build-RustDeskTempTopMostWindow, generate-bridge]
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(inputs.editions == 'both' && '["support","quick"]' || format('["{0}"]', inputs.editions)) }}
     env:
       TARGET: x86_64-pc-windows-msvc
       ARCH: x86_64
       VCPKG_TRIPLET: x64-windows-static
       BUILD_ARGS: "--vram"
+      # Read at compile time by src/innodesk.rs. Server values are repository variables
+      # (Settings > Secrets and variables > Actions > Variables). Only the server's PUBLIC key
+      # belongs there; the private key never leaves the server.
+      INNODESK_EDITION: ${{ matrix.edition }}
+      INNODESK_ENV: ${{ inputs.environment }}
+      INNODESK_ID_SERVER: ${{ vars.INNODESK_ID_SERVER }}
+      INNODESK_RELAY_SERVER: ${{ vars.INNODESK_RELAY_SERVER }}
+      INNODESK_SERVER_KEY: ${{ vars.INNODESK_SERVER_KEY }}
+      INNODESK_CONFIG_VERSION: ${{ vars.INNODESK_CONFIG_VERSION }}
+      EDITION_LABEL: ${{ matrix.edition == 'quick' && 'QuickSupport' || 'Support' }}
     steps:
       - name: Export GitHub Actions cache environment variables
         uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410 # v6
@@ -155,7 +179,7 @@ jobs:
         shell: bash
 
       - name: Save vcpkg binary cache
-        if: ${{ github.ref == 'refs/heads/main' }}
+        if: ${{ github.ref == 'refs/heads/main' && matrix.edition == 'support' }}
         uses: ./.github/actions/vcpkg-cache-save
         with:
           name: ${{ env.TARGET }}
@@ -234,7 +258,7 @@ jobs:
       - name: Upload portable folder
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: innodesk-windows-x64-folder
+          name: InnoDesk-${{ env.EDITION_LABEL }}-x64-folder-${{ inputs.environment }}
           path: rustdesk
           if-no-files-found: error
 
@@ -247,23 +271,23 @@ jobs:
           python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
           popd
           mkdir -p ./Output
-          mv ./target/release/rustdesk-portable-packer.exe ./Output/rustdesk-${{ env.VERSION }}-x86_64.exe
+          mv ./target/release/rustdesk-portable-packer.exe ./Output/InnoDesk-${{ env.EDITION_LABEL }}-x64.exe
 
       - name: Add MSBuild to PATH
-        if: ${{ inputs.build-msi }}
+        if: ${{ inputs.build-msi && matrix.edition == 'support' }}
         uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
         with:
           msbuild-architecture: x86
 
       - name: Build msi
-        if: ${{ inputs.build-msi }}
+        if: ${{ inputs.build-msi && matrix.edition == 'support' }}
         run: |
           pushd ./res/msi
           python preprocess.py --arp -d ../../rustdesk
           nuget restore msi.sln
           msbuild msi.sln -p:Configuration=Release -p:Platform=x64 /p:TargetVersion=Windows10
           $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
-          mv $msi.FullName ../../Output/rustdesk-${{ env.VERSION }}-x86_64.msi
+          mv $msi.FullName ../../Output/InnoDesk-Support-x64.msi
           popd
 
       - name: Checksums
@@ -273,6 +297,6 @@ jobs:
       - name: Upload installers (unsigned)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: innodesk-windows-x64-installers
+          name: InnoDesk-${{ env.EDITION_LABEL }}-x64-${{ inputs.environment }}
           path: Output
           if-no-files-found: error

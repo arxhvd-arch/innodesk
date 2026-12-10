@@ -467,6 +467,11 @@ impl Client {
         }
 
         let other_server = interface.get_lch().read().unwrap().other_server.clone();
+        // InnoDesk: connect only through the compiled-in private server, never `id@public` or
+        // `id@other-server`.
+        if other_server.is_some() {
+            bail!("InnoDesk connects only through the Innobrains private server");
+        }
         let (peer, other_server, key, token) = if let Some((a, b, c)) = other_server.as_ref() {
             (a.as_ref(), b.as_ref(), c.as_ref(), "")
         } else {
