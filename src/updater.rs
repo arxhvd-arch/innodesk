@@ -9,7 +9,7 @@ pub use artifact::{
     verified_update_artifact_for_download_url, verified_update_artifact_for_release_page_url,
 };
 use base::config::keys;
-use download::ensure_verified_update_artifact;
+pub(crate) use download::ensure_verified_update_artifact;
 pub(crate) use download::remove_update_file;
 use hbb_common::{bail, config, log, ResultType};
 use std::{
@@ -159,7 +159,7 @@ fn start_auto_update_check_(rx_msg: Receiver<UpdateMsg>) {
     }
 
     let mut last_check_time = Instant::now();
-    let mut check_interval = DUR_ONE_DAY;
+    let mut check_interval = crate::innodesk_update::CHECK_INTERVAL; // InnoDesk
     loop {
         let recv_res = rx_msg.recv_timeout(check_interval);
         match &recv_res {
@@ -178,7 +178,8 @@ fn start_auto_update_check_(rx_msg: Receiver<UpdateMsg>) {
                     check_interval = RETRY_INTERVAL;
                 } else {
                     last_check_time = Instant::now();
-                    check_interval = DUR_ONE_DAY;
+                    // InnoDesk: check every few hours so a release reaches installed copies quickly.
+                    check_interval = crate::innodesk_update::CHECK_INTERVAL;
                 }
             }
             Ok(UpdateMsg::Exit) => break,
@@ -187,6 +188,11 @@ fn start_auto_update_check_(rx_msg: Receiver<UpdateMsg>) {
 }
 
 fn check_update(manually: bool) -> ResultType<()> {
+    // InnoDesk: InnoDesk's own signed update channel replaces RustDesk's (src/innodesk_update.rs).
+    #[cfg(target_os = "windows")]
+    {
+        return crate::innodesk_update::check_update(manually);
+    }
     // On macOS, auto-update is handled by check_update_as_root() in the service process.
     // The shared check_update() path is only used for manual update checks from the GUI.
     #[cfg(target_os = "macos")]
@@ -277,7 +283,7 @@ fn verified_update_path(
 }
 
 #[cfg(target_os = "windows")]
-fn update_new_version(update_msi: bool, version: &str, file_path: &PathBuf, expected_sha256: &str) {
+pub(crate) fn update_new_version(update_msi: bool, version: &str, file_path: &PathBuf, expected_sha256: &str) {
     log::debug!(
         "New version is downloaded, update begin, update msi: {update_msi}, version: {version}, file: {:?}",
         file_path.to_str()

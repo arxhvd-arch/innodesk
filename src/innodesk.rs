@@ -31,7 +31,7 @@ use hbb_common::config;
 pub const PRODUCT_NAME: &str = "InnoDesk";
 /// InnoDesk product version. The RustDesk core version (`crate::VERSION`) is separate and stays
 /// as upstream sets it, because peers use it to negotiate protocol features.
-pub const INNODESK_VERSION: &str = "1.0.0";
+pub const INNODESK_VERSION: &str = env_or(option_env!("INNODESK_VERSION"), "1.0.0");
 pub const COMPANY_NAME: &str = "Innobrains Technologies";
 
 const fn env_or(value: Option<&'static str>, default: &'static str) -> &'static str {
@@ -234,11 +234,18 @@ pub fn apply() {
         ("enable-lan-discovery", "N"),
         ("allow-remote-config-modification", "N"),
         ("direct-server", "N"),
-        ("allow-auto-update", "N"),
     ] {
         insert(defaults, k, v);
     }
     insert(&config::DEFAULT_LOCAL_SETTINGS, "enable-check-update", "N");
+
+    // Automatic updates through InnoDesk's signed channel (src/innodesk_update.rs) for installed
+    // Support copies. Quick Support is portable and never updates itself.
+    insert(
+        defaults,
+        "allow-auto-update",
+        if edition() == Edition::Support { "Y" } else { "N" },
+    );
 
     // Remote view fits the session window by default. Upstream opens desktop sessions at 1:1
     // ("original"), so a remote screen as large as the local one pans with every mouse move unless
