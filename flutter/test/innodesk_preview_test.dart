@@ -158,9 +158,10 @@ void main() {
             state: InnoConnState.ready,
             onCopyId: () {},
             version: '1.0.0',
+            // Innobrains' official support number (INNODESK_SUPPORT_* repository variables).
             contacts: const [
-              ('user', 'Phone', '+92 300 0000000 (sample)'),
-              ('chat', 'Email', 'support@example.com (sample)'),
+              ('user', 'Phone', '0312 6525394'),
+              ('chat', 'WhatsApp', '0312 6525394'),
             ],
           ),
         ),
