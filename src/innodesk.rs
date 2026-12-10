@@ -159,11 +159,13 @@ pub fn apply() {
     // Private server. In production it overrides whatever the user's config says, and
     // `Config::set_option` refuses to store a value for an overridden key. In development it is
     // only the default, so testers can point a build at a LAN test server.
-    let server_map = if is_production() {
-        &config::OVERWRITE_SETTINGS
-    } else {
-        &config::DEFAULT_SETTINGS
-    };
+    // Each lazy_static is its own type, so deref both to the common lock type.
+    let server_map: &std::sync::RwLock<std::collections::HashMap<String, String>> =
+        if is_production() {
+            &*config::OVERWRITE_SETTINGS
+        } else {
+            &*config::DEFAULT_SETTINGS
+        };
     insert(server_map, "custom-rendezvous-server", id_server());
     insert(server_map, "relay-server", RELAY_SERVER);
     insert(server_map, "key", SERVER_KEY);
