@@ -1,0 +1,5 @@
+# Merge into the existing pubspec. Add a compatible flutter_svg dependency.
+flutter:
+  assets:
+    - assets/innodesk.svg
+    - assets/icons/

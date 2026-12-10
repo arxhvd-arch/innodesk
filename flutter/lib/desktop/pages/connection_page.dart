@@ -473,22 +473,29 @@ class _ConnectionPageState extends State<ConnectionPage>
                           enableSuggestions: false,
                           keyboardType: TextInputType.visiblePassword,
                           focusNode: fieldFocusNode,
-                          style: const TextStyle(
-                            fontFamily: 'WorkSans',
-                            fontSize: 22,
-                            height: 1.4,
-                          ),
+                          style: innoDeskUi
+                              ? innoIdFieldStyle(context) // InnoDesk
+                              : const TextStyle(
+                                  fontFamily: 'WorkSans',
+                                  fontSize: 22,
+                                  height: 1.4,
+                                ),
                           maxLines: 1,
                           cursorColor:
                               Theme.of(context).textTheme.titleLarge?.color,
                           decoration: InputDecoration(
-                              filled: false,
+                              filled: innoDeskUi, // InnoDesk: kit input
                               counterText: '',
                               hintText: _idInputFocused.value
                                   ? null
-                                  : translate('Enter Remote ID'),
-                              contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 13)),
+                                  : (innoDeskUi
+                                      ? 'Enter device ID'
+                                      : translate('Enter Remote ID')),
+                              contentPadding: innoDeskUi
+                                  ? const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 9)
+                                  : const EdgeInsets.symmetric(
+                                      horizontal: 15, vertical: 13)),
                           controller: fieldTextEditingController,
                           inputFormatters: [IDTextInputFormatter()],
                           onChanged: (v) {

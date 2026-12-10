@@ -17,6 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT / "innodesk" / "branding" / "kit"
+# Navy Desktop kit (2026-12-11): app mark for the executable, window, tray and in-app icon.
+# Paths starting with "navy:" are read from here.
+NAVY = ROOT / "innodesk" / "branding" / "navy-kit" / "assets"
 
 
 def edition_copies(edition: str):
@@ -26,27 +29,27 @@ def edition_copies(edition: str):
     logo = "support" if edition == "support" else "quick_support"
     return [
         # Executable icon (Runner.rc) and the icon RustDesk's Rust side embeds
-        (ico, "flutter/windows/runner/resources/app_icon.ico"),
-        (ico, "res/icon.ico"),
+        ("navy:innodesk.ico", "flutter/windows/runner/resources/app_icon.ico"),
+        ("navy:innodesk.ico", "res/icon.ico"),
         # Tray: the app icon until the tray follows connection state (03_Tray_Icons, planned);
         # a static tray icon must not show a state it does not know.
-        (ico, "res/tray-icon.ico"),
+        ("navy:innodesk.ico", "res/tray-icon.ico"),
         # PNG icons used by packaging and Flutter's launcher-icon config
-        (f"{icons}/icon_1024.png", "res/icon.png"),
-        (f"{icons}/icon_32.png", "res/32x32.png"),
-        (f"{icons}/icon_64.png", "res/64x64.png"),
-        (f"{icons}/icon_128.png", "res/128x128.png"),
-        (f"{icons}/icon_256.png", "res/128x128@2x.png"),
+        ("navy:png/icon_256.png", "res/icon.png"),
+        ("navy:png/icon_32.png", "res/32x32.png"),
+        ("navy:png/icon_64.png", "res/64x64.png"),
+        ("navy:png/icon_128.png", "res/128x128.png"),
+        ("navy:png/icon_256.png", "res/128x128@2x.png"),
         # Flutter UI: loadIcon() prefers assets/icon.png, falls back to assets/icon.svg
-        (f"{icons}/icon_256.png", "flutter/assets/icon.png"),
-        (master, "flutter/assets/icon.svg"),
+        ("navy:png/icon_256.png", "flutter/assets/icon.png"),
+        ("navy:innodesk.svg", "flutter/assets/icon.svg"),
         # Flutter UI: loadLogo() shows assets/logo_light.png / logo_dark.png when present
         (f"01_Logos/editions/{logo}_light.png", "flutter/assets/logo_light.png"),
         (f"01_Logos/editions/{logo}_dark.png", "flutter/assets/logo_dark.png"),
         # Edition logo for the InnoDesk screens (vector)
         (f"01_Logos/editions/{logo}_light.svg", "flutter/assets/innodesk/logo_light.svg"),
         (f"01_Logos/editions/{logo}_dark.svg", "flutter/assets/innodesk/logo_dark.svg"),
-        (master, "flutter/assets/innodesk/app_icon.svg"),
+        ("navy:innodesk.svg", "flutter/assets/innodesk/app_icon.svg"),
         # All-white logo for the cobalt hero surfaces
         ("01_Logos/horizontal_mono_white.svg", "flutter/assets/innodesk/logo_white.svg"),
     ]
@@ -69,7 +72,8 @@ def main():
     args = ap.parse_args()
 
     for src, dst in edition_copies(args.edition):
-        s, d = KIT / src, ROOT / dst
+        s = NAVY / src[5:] if src.startswith("navy:") else KIT / src
+        d = ROOT / dst
         if not s.is_file():
             raise SystemExit(f"missing {s}")
         d.parent.mkdir(parents=True, exist_ok=True)

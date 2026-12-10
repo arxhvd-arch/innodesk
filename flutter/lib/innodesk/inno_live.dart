@@ -133,9 +133,14 @@ class _InnoStatusBuilderState extends State<InnoStatusBuilder> {
   Widget build(BuildContext context) => widget.builder(context, _state);
 }
 
-void _copy(String text, String what) {
-  Clipboard.setData(ClipboardData(text: text));
-  showToast(translate('Copied'));
+Future<void> _copy(String text, String what) async {
+  try {
+    await Clipboard.setData(ClipboardData(text: text));
+    showToast(translate('Copied'));
+  } catch (_) {
+    showToast(
+        'Could not copy to the clipboard. Select the number and copy it instead.');
+  }
 }
 
 /// Live "This device" card for the Support edition.
@@ -236,38 +241,43 @@ class _InnoSupportLiveHomeState extends State<InnoSupportLiveHome> {
   @override
   Widget build(BuildContext context) {
     final notices = widget.notices;
-    return InnoSupportShell(
-      selected: InnoNavTarget.home,
-      version: InnoInfo.version,
-      account: InnoAccount.available ? const InnoLiveAccountCard() : null,
-      onNavigate: (t) {
-        switch (t) {
-          case InnoNavTarget.home:
-            break;
-          case InnoNavTarget.settings:
-            DesktopTabPage.onAddSetting();
-          case InnoNavTarget.about:
-            DesktopTabPage.onAddSetting(initialPage: SettingsTabKey.about);
-        }
-      },
-      child: ConnectionPage(
-        innoDeviceCard: const InnoLiveDeviceCard(),
-        innoNotices: !InnoAccount.available
-            ? notices
-            : ValueListenableBuilder<InnoStaff?>(
-                valueListenable: InnoAccount.current,
-                builder: (context, staff, _) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (staff == null)
-                      InnoSignInNotice(onSignIn: () => innoShowSignIn(context)),
-                    if (notices != null) notices,
-                  ],
-                ),
+    return InnoStatusBuilder(
+        builder: (context, state) => InnoSupportShell(
+              selected: InnoNavTarget.home,
+              version: InnoInfo.version,
+              state: state,
+              account:
+                  InnoAccount.available ? const InnoLiveAccountCard() : null,
+              onNavigate: (t) {
+                switch (t) {
+                  case InnoNavTarget.home:
+                    break;
+                  case InnoNavTarget.settings:
+                    DesktopTabPage.onAddSetting();
+                  case InnoNavTarget.about:
+                    DesktopTabPage.onAddSetting(
+                        initialPage: SettingsTabKey.about);
+                }
+              },
+              child: ConnectionPage(
+                innoDeviceCard: const InnoLiveDeviceCard(),
+                innoNotices: !InnoAccount.available
+                    ? notices
+                    : ValueListenableBuilder<InnoStaff?>(
+                        valueListenable: InnoAccount.current,
+                        builder: (context, staff, _) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (staff == null)
+                              InnoSignInNotice(
+                                  onSignIn: () => innoShowSignIn(context)),
+                            if (notices != null) notices,
+                          ],
+                        ),
+                      ),
               ),
-      ),
-    );
+            ));
   }
 }
 
@@ -341,7 +351,7 @@ class InnoLicenceLink extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(top: 2),
           child: Text('Open-source licences',
-              style: InnoType.support(p.subtle).copyWith(
+              style: InnoType.label(p.muted).copyWith(
                   fontSize: 11, decoration: TextDecoration.underline)),
         ),
       ),
@@ -365,14 +375,19 @@ class InnoLicenceLink extends StatelessWidget {
                 color: p.surface,
                 borderRadius: BorderRadius.circular(InnoRadius.dialog),
                 border: Border.all(color: p.border),
-                boxShadow: p.liftShadow,
+                boxShadow: const [
+                  BoxShadow(
+                      color: Color(0x33000000),
+                      blurRadius: 24,
+                      offset: Offset(0, 8))
+                ],
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text('Open-source licences',
-                      style: InnoType.cardTitle(p.text)),
+                      style: InnoType.heading(p.heading)),
                   const SizedBox(height: 10),
                   Text(
                       'InnoDesk is a modified version of RustDesk, '
@@ -380,7 +395,7 @@ class InnoLicenceLink extends StatelessWidget {
                       'GNU Affero General Public License v3.0. Changes by Innobrains '
                       'Technologies are under the same licence. You can get the complete '
                       'source code of this version from Innobrains Technologies.',
-                      style: InnoType.support(p.muted)),
+                      style: InnoType.body(p.muted)),
                   const SizedBox(height: 18),
                   Row(children: [
                     const Spacer(),
@@ -446,24 +461,23 @@ class _InnoLiveRecentPeersState extends State<InnoLiveRecentPeers> {
     return ChangeNotifierProvider<Peers>.value(
       value: gFFI.recentPeersModel,
       child: Consumer<Peers>(builder: (context, model, _) {
-        final peers = model.peers.take(12).toList();
-        return InnoPeerGrid(
-          tiles: peers.map((Peer peer) {
+        return InnoPeerTable(
+          rows: model.peers.map((Peer peer) {
             final name = peer.alias.isNotEmpty
                 ? peer.alias
                 : (peer.hostname.isNotEmpty
                     ? peer.hostname
                     : formatID(peer.id));
-            return InnoPeerTile(
-              key: ValueKey(peer.id),
+            return InnoPeerRow(
+              id: peer.id,
+              displayId: formatID(peer.id),
               name: name,
-              id: formatID(peer.id),
               platform: peer.platform,
               online: peer.online,
-              onSelect: () => widget.onSelect(peer.id),
-              onConnect: () => widget.onConnect(peer.id),
             );
           }).toList(),
+          onSelect: widget.onSelect,
+          onConnect: widget.onConnect,
         );
       }),
     );

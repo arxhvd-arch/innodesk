@@ -419,6 +419,8 @@ class _InnoConnectionCardState extends State<_InnoConnectionCard> {
   InnoVerification _verify =
       const InnoVerification(InnoVerifyState.checking);
   StreamSubscription<InnoVerification>? _verifySub;
+  // Accept / Decline was pressed: the request is consumed once, buttons stay disabled.
+  bool _submitting = false;
 
   Client get c => widget.client;
 
@@ -437,7 +439,10 @@ class _InnoConnectionCardState extends State<_InnoConnectionCard> {
       setState(() => _left--);
       if (_left <= 0) {
         t.cancel();
-        bind.cmCloseConnection(connId: c.id);
+        if (!_submitting) {
+          _submitting = true;
+          bind.cmCloseConnection(connId: c.id);
+        }
       }
     });
   }
@@ -506,8 +511,17 @@ class _InnoConnectionCardState extends State<_InnoConnectionCard> {
               'N',
           onToggle: _toggle,
           canAccept: model.approveMode != 'password',
-          onAccept: () => model.sendLoginResponse(c, true),
-          onReject: () => bind.cmCloseConnection(connId: c.id),
+          submitting: _submitting,
+          onAccept: () {
+            if (_submitting) return;
+            setState(() => _submitting = true);
+            model.sendLoginResponse(c, true);
+          },
+          onReject: () {
+            if (_submitting) return;
+            setState(() => _submitting = true);
+            bind.cmCloseConnection(connId: c.id);
+          },
           verify: _verify.state,
           verifiedName: _verify.name,
           verifiedRole: _verify.role,

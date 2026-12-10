@@ -115,7 +115,6 @@ dependencies:
   sqflite: 2.2.0
   google_fonts: ^6.2.1
   vector_math: ^2.1.4
-  phosphor_flutter: ^2.1.0
 
 dev_dependencies:
   icons_launcher: ^2.0.4
@@ -163,6 +162,8 @@ flutter:
     - assets/innodesk/icons/light/
     - assets/innodesk/icons/dark/
     - assets/innodesk/icons/accent/
+    - assets/innodesk/navy/
+    - assets/innodesk/navy/icons/
     - assets/innodesk/illustrations/light/
     - assets/innodesk/illustrations/dark/
 
