@@ -40,7 +40,7 @@
           <li><a href="{{ route('support') }}">Get support</a></li>
           <li><a href="{{ route('faq') }}">FAQ</a></li>
           <li><a href="{{ route('legal') }}">Licence and privacy</a></li>
-          <li><a href="/staff/">Staff download</a></li>
+          <li><a href="/admin/downloads">Staff download</a></li>
         </ul>
       </div>
     </div>

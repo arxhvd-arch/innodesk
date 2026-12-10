@@ -2,10 +2,10 @@
 
   python release_manifest.py --release <dir> --out <dir> [--version 1.0.0] [--environment production]
 
-Output (relative to Laravel's public/):
-  downloads/InnoDesk-QuickSupport-x64.exe      + downloads/latest.json        (public)
-  staff/downloads/InnoDesk-Support-x64.exe     + staff/downloads/latest.json  (basic auth)
-  staff/downloads/InnoDesk-Support-x64.msi
+Output:
+  downloads/  -> Laravel public/downloads  (Quick Support, public, cached by Cloudflare)
+  releases/   -> Laravel storage/app/releases (Support edition, served only to signed-in staff
+                 by /admin/downloads)
 """
 import argparse
 import datetime
@@ -16,8 +16,8 @@ from pathlib import Path
 
 FILES = {
     "InnoDesk-QuickSupport-x64.exe": ("downloads", "quick-exe"),
-    "InnoDesk-Support-x64.exe": ("staff/downloads", "support-exe"),
-    "InnoDesk-Support-x64.msi": ("staff/downloads", "support-msi"),
+    "InnoDesk-Support-x64.exe": ("releases", "support-exe"),
+    "InnoDesk-Support-x64.msi": ("releases", "support-msi"),
 }
 
 

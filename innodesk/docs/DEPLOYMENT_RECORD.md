@@ -62,10 +62,8 @@ ufw delete allow 21115/tcp; ufw delete allow 21116/tcp; ufw delete allow 21116/u
   - Backups of both are in `/root/innodesk-deploy/*.bak-<time>`.
 - **Let's Encrypt:** `public/.well-known` is a symlink to `../.well-known`, so aaPanel renewals keep
   working (tested).
-- **Staff page:** `/staff/` uses HTTP basic auth, configured in
-  `vhost/nginx/extension/innodesk.innobrains.pk/innodesk-site.conf`. The user is `innobrains` and
-  the password hash is in `vhost/nginx/innodesk-staff.htpasswd`. The staff page is a static file
-  rendered by `php artisan site:staff-page`.
+- **Staff page:** ~~`/staff/` behind HTTP basic auth~~. Replaced on 2026-12-10; see "Staff
+  downloads moved into the portal" below.
 - **No database:** the site uses no database, sessions or cookies.
 - **Backups:** each deploy archives the previous site to `/www/backup/innodesk-site/`, keeping the
   last 10.
@@ -93,8 +91,8 @@ client, with a round trip of 330–380 ms. Chrome stayed at 0 bytes and the down
      A new release changes the hash, so Cloudflare cannot serve a stale cached copy.
    - Result: cache HIT from Karachi (KHI), with the 24.9 MB installer downloading in about 5 s
      (4.8–5.9 MB/s). SHA-256 verified.
-   - Staff (Support edition) downloads stay on `innodesk.innobrains.pk/staff/`, behind basic
-     auth and not cached.
+   - Staff (Support edition) downloads are not on this host. They are served from the staff
+     portal (`/admin/downloads`), not cached.
 
 ## 2026-12-10: staff portal and API (phase 7)
 
@@ -110,7 +108,9 @@ client, with a round trip of 330–380 ms. Chrome stayed at 0 bytes and the down
   - Only `/admin` uses sessions. The cookie is scoped to `/admin` and is Secure, HttpOnly,
     SameSite=Strict and encrypted, and the session expires after 60 minutes idle.
   - There is no public registration.
-  - TOTP is required for every account and for app sign-in, and a code cannot be used twice.
+  - TOTP is optional per account (turned on or off from the Account page; turning it off needs
+    the current password). When it is on, the portal and the app ask for a code, and a code
+    cannot be used twice. Set `INNODESK_REQUIRE_2FA=true` to make it mandatory again.
   - Sign-in is limited to 5 attempts per minute per email and IP.
   - Every response sends a strict CSP and `X-Frame-Options: DENY`.
   - Every action is written to the audit log.
@@ -125,3 +125,34 @@ client, with a round trip of 330–380 ms. Chrome stayed at 0 bytes and the down
   - `artisan schedule:run` runs as `www` and closes sessions that went silent for 10 minutes.
 - **Data limitation:** session records are reported by the InnoDesk Support app. RustDesk Server
   OSS does not record who connected to whom, and the panel labels the data as reported.
+
+## 2026-12-10: staff downloads moved into the portal
+
+- **Why:** staff were asked for a second username and password (nginx basic auth on `/staff/`)
+  even when they were already signed in to the portal.
+- **Now:** a signed-in staff member opens **Downloads** in the portal sidebar
+  (`/admin/downloads`). This needs any active role and no second password.
+  - Each download is written to the audit log as `download.support`.
+  - Laravel checks the session, then hands the file to nginx with `X-Accel-Redirect`
+    (`INNODESK_X_ACCEL=true` in `.env`).
+- **Files:** the Support MSI and portable exe moved from `public/staff/` to
+  `storage/app/releases/` (`www:www`, mode 750). They cannot be reached by URL directly.
+- **nginx** (`extension/innodesk.innobrains.pk/innodesk-site.conf`; the previous file is backed
+  up as `/root/innodesk-deploy/innodesk-site.conf.bak-*`):
+  - `location ^~ /staff/` now returns 302 to `/admin/downloads`.
+  - `location ^~ /_innodesk_releases/` is `internal`, has an alias to `storage/app/releases/` and
+    sends `Cache-Control: no-store, private`.
+- **Removed:**
+  - `vhost/nginx/innodesk-staff.htpasswd` (deleted);
+  - the `site:staff-page` command and the static staff page.
+- **deploy.sh:**
+  - Release `releases/` goes to `storage/app/releases`.
+  - The releases folder is excluded from code and backup archives.
+- **Checks run in production:**
+  - Anonymous requests to `/admin/downloads` and `/admin/downloads/support-msi` get a 302 to the
+    login page.
+  - `/_innodesk_releases/...` and `/storage/app/releases/...` return 404.
+  - Signed in as a temporary technician account (deleted afterwards), the page loads and the MSI
+    downloads: 200, attachment, 26,538,300 bytes, SHA-256 `039744170a8cd749…`, which matches the
+    build.
+  - The audit log keeps that account's sign-in and download entries; its user row is gone.

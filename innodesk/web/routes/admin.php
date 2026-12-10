@@ -42,6 +42,9 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
         Route::post('customers/{customer}/devices', [CustomerController::class, 'addDevice'])->name('customers.devices.store');
         Route::delete('customers/{customer}/devices/{device}', [CustomerController::class, 'removeDevice'])->name('customers.devices.destroy');
 
+        Route::get('downloads', [\App\Http\Controllers\Admin\DownloadController::class, 'index'])->name('downloads');
+        Route::get('downloads/{key}', [\App\Http\Controllers\Admin\DownloadController::class, 'download'])
+            ->where('key', 'support-msi|support-exe')->name('downloads.file');
         Route::get('account', [SecurityController::class, 'account'])->name('account');
         Route::post('account/sign-out-apps', [SecurityController::class, 'signOutApps'])->name('account.sign-out-apps');
 

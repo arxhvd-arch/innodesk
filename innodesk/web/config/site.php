@@ -17,6 +17,8 @@ return [
     'version' => '1.0.0',
     // Authenticator (TOTP) for staff sign-in: optional per user unless this is true.
     'require_2fa' => (bool) env('INNODESK_REQUIRE_2FA', false),
+    // Staff downloads: let nginx send the file (internal location /_innodesk_releases/).
+    'x_accel' => (bool) env('INNODESK_X_ACCEL', false),
     // Public installers are served through Cloudflare's cache (download.innobrains.pk, proxied).
     'download_host' => rtrim(env('DOWNLOAD_HOST', 'https://download.innobrains.pk'), '/'),
     'platform' => 'Windows 10 and Windows 11 (64-bit)',

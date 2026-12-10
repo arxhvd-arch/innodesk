@@ -19,6 +19,7 @@
       <a href="{{ route('admin.dashboard') }}" @class(['active' => $r === 'admin.dashboard'])><img src="/img/icons/home.svg" alt="">Dashboard</a>
       <a href="{{ route('admin.sessions.index') }}" @class(['active' => str_starts_with($r, 'admin.sessions')])><img src="/img/icons/history.svg" alt="">Sessions</a>
       <a href="{{ route('admin.customers.index') }}" @class(['active' => str_starts_with($r, 'admin.customers')])><img src="/img/icons/address-book.svg" alt="">Customers</a>
+      <a href="{{ route('admin.downloads') }}" @class(['active' => str_starts_with($r, 'admin.downloads')])><img src="/img/icons/download.svg" alt="">Downloads</a>
       @if ($me->canManageStaff())
         <span class="label">MANAGEMENT</span>
         <a href="{{ route('admin.staff.index') }}" @class(['active' => str_starts_with($r, 'admin.staff')])><img src="/img/icons/user.svg" alt="">Staff</a>

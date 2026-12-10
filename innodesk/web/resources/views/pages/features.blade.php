@@ -50,7 +50,7 @@
         <img src="/img/icon-support.png" alt="" width="56" height="56">
         <h3>InnoDesk Support</h3>
         <p class="muted">For Innobrains technicians. Connects to customers who approve the session, with recent devices, file transfer and view-only mode.</p>
-        <a class="btn btn-outline" href="/staff/">Staff download</a>
+        <a class="btn btn-outline" href="/admin/downloads">Staff download</a>
       </article>
     </div>
   </div>

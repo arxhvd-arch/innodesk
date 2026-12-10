@@ -5,8 +5,8 @@
 #
 # --release: folder holding InnoDesk-QuickSupport-x64.exe, InnoDesk-Support-x64.exe and
 #            InnoDesk-Support-x64.msi (e.g. from `gh run download <run> -n InnoDesk-...-production`).
-#            Quick Support is published at /downloads/, the Support edition at /staff/downloads/
-#            (HTTP basic auth). latest.json with size and SHA-256 is written next to each.
+#            Quick Support is published at /downloads/ (public); the Support edition goes to
+#            storage/app/releases/ and is served only to signed-in staff at /admin/downloads.
 #
 # Server layout: /www/wwwroot/innodesk.innobrains.pk is the Laravel root; nginx serves public/.
 # Each deploy first archives the current site (without installers) to /www/backup/innodesk-site/.
@@ -32,7 +32,7 @@ tar -C "$HERE" --exclude=./vendor --exclude=./node_modules --exclude=./.env --ex
   --exclude=./storage/framework/sessions/* --exclude=./storage/framework/views/* \
   --exclude=./public/staff --exclude=./public/downloads --exclude=./tests --exclude=./deploy.sh \
   --exclude=./database/database.sqlite --exclude=./storage/app/server-status.json \
-  --exclude=./storage/app/private --exclude=./storage/app/public \
+  --exclude=./storage/app/private --exclude=./storage/app/public --exclude=./storage/app/releases \
   -czf "$STAGE/code.tgz" .
 
 # 2. Installers + manifests
@@ -49,7 +49,7 @@ ssh "$HOST" "SITE=$SITE PHP=$PHP HAS_RELEASE=$([ -n "$RELEASE" ] && echo 1 || ec
 set -euo pipefail
 cd "$SITE"
 mkdir -p /www/backup/innodesk-site
-tar --exclude=./public/downloads --exclude=./public/staff/downloads --exclude=./vendor \
+tar --exclude=./public/downloads --exclude=./storage/app/releases --exclude=./vendor \
     -czf "/www/backup/innodesk-site/site-$(date -u +%Y%m%dT%H%M%SZ).tgz" -C "$SITE" . 2>/dev/null || true
 ls -1t /www/backup/innodesk-site/site-*.tgz | tail -n +11 | xargs -r rm -f
 
@@ -58,9 +58,13 @@ rm -rf index.html download.html legal.html assets staff downloads
 
 tar -xzf /tmp/innodesk-code.tgz -C "$SITE" --no-same-owner && rm -f /tmp/innodesk-code.tgz
 if [ "$HAS_RELEASE" = 1 ]; then
-  rm -rf public/downloads public/staff/downloads
-  tar -xzf /tmp/innodesk-release.tgz -C "$SITE/public" --no-same-owner && rm -f /tmp/innodesk-release.tgz
+  rel=$(mktemp -d); tar -xzf /tmp/innodesk-release.tgz -C "$rel" --no-same-owner && rm -f /tmp/innodesk-release.tgz
+  rm -rf public/downloads storage/app/releases
+  mv "$rel/downloads" public/downloads
+  mkdir -p storage/app && mv "$rel/releases" storage/app/releases
+  rm -rf "$rel"
 fi
+rm -rf public/staff   # old basic-auth staff page (replaced by /admin/downloads)
 
 "$PHP" /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction --quiet
 [ -f .env ] || cp .env.example .env
@@ -70,7 +74,6 @@ mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/ca
 "$PHP" artisan config:cache >/dev/null
 "$PHP" artisan route:cache >/dev/null
 "$PHP" artisan view:cache >/dev/null
-"$PHP" artisan site:staff-page
 
 # Let's Encrypt renewals (aaPanel) write to $SITE/.well-known; nginx serves public/.
 mkdir -p "$SITE/.well-known"

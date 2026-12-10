@@ -61,7 +61,7 @@ class SiteController extends Controller
     public function robots(): Response
     {
         $base = config('site.url');
-        $txt = "User-agent: *\nAllow: /\nDisallow: /staff/\n\nSitemap: $base/sitemap.xml\n";
+        $txt = "User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: $base/sitemap.xml\n";
 
         return response($txt, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }

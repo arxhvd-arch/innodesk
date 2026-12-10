@@ -76,8 +76,8 @@
   <div class="wrap">
     <div class="card staff-strip">
       <span class="icon-badge"><img src="/img/icons/user.svg" alt="" width="20" height="20"></span>
-      <div><h3>Innobrains staff</h3><p class="muted">The InnoDesk Support edition for technicians is on the staff download page (login required).</p></div>
-      <a class="btn btn-outline" href="/staff/">Staff download</a>
+      <div><h3>Innobrains staff</h3><p class="muted">The InnoDesk Support edition for technicians is on the staff download page (staff sign-in required).</p></div>
+      <a class="btn btn-outline" href="/admin/downloads">Staff download</a>
     </div>
   </div>
 </section>
