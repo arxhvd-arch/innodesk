@@ -95,3 +95,33 @@ client, with a round trip of 330–380 ms. Chrome stayed at 0 bytes and the down
      (4.8–5.9 MB/s). SHA-256 verified.
    - Staff (Support edition) downloads stay on `innodesk.innobrains.pk/staff/`, behind basic
      auth and not cached.
+
+## 2026-12-10: staff portal and API (phase 7)
+
+- **URL:** `https://innodesk.innobrains.pk/admin`, served by the same Laravel app
+  ([`innodesk/web`](../web/)).
+- **Database:** PostgreSQL 16 database `innodesk` with its own role `innodesk`. The password was
+  generated on the server and lives only in the site's `.env` (mode 640). A backup of the previous
+  `.env` is in `/root/innodesk-deploy/web-env.bak-*`.
+- **First account:** Super Admin `admin@innobrains.pk`, created with a temporary password that was
+  handed over in a file. At first sign-in the user must set their own password and an authenticator
+  app.
+- **Security:**
+  - Only `/admin` uses sessions. The cookie is scoped to `/admin` and is Secure, HttpOnly,
+    SameSite=Strict and encrypted, and the session expires after 60 minutes idle.
+  - There is no public registration.
+  - TOTP is required for every account and for app sign-in, and a code cannot be used twice.
+  - Sign-in is limited to 5 attempts per minute per email and IP.
+  - Every response sends a strict CSP and `X-Frame-Options: DENY`.
+  - Every action is written to the audit log.
+- **API:** `/api/v1` uses Sanctum tokens that expire after 30 days and carry the `support-app`
+  ability.
+  - Session events are idempotent per `event_id`.
+  - The app's timestamps are accepted only within a sane window.
+  - A technician can only write to their own sessions.
+- **Cron (root):**
+  - `server-status.sh` runs every minute and writes `storage/app/server-status.json` for the
+    dashboard.
+  - `artisan schedule:run` runs as `www` and closes sessions that went silent for 10 minutes.
+- **Data limitation:** session records are reported by the InnoDesk Support app. RustDesk Server
+  OSS does not record who connected to whom, and the panel labels the data as reported.

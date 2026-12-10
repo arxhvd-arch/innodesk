@@ -17,8 +17,19 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            // InnoDesk staff
+            $table->string('role', 20)->default('technician'); // super_admin | manager | technician
+            $table->boolean('is_active')->default(true);
+            $table->string('phone', 32)->nullable();
+            $table->text('two_factor_secret')->nullable();       // encrypted at rest (model cast)
+            $table->timestamp('two_factor_confirmed_at')->nullable();
+            $table->boolean('must_change_password')->default(true);
+            $table->timestamp('last_login_at')->nullable();
+            $table->string('last_login_ip', 45)->nullable();
             $table->rememberToken();
             $table->timestamps();
+            $table->softDeletes();
+            $table->index(['role', 'is_active']);
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

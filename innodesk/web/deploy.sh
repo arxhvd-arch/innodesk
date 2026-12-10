@@ -31,6 +31,8 @@ tar -C "$HERE" --exclude=./vendor --exclude=./node_modules --exclude=./.env --ex
   --exclude=./storage/logs/* --exclude=./storage/framework/cache/data/* \
   --exclude=./storage/framework/sessions/* --exclude=./storage/framework/views/* \
   --exclude=./public/staff --exclude=./public/downloads --exclude=./tests --exclude=./deploy.sh \
+  --exclude=./database/database.sqlite --exclude=./storage/app/server-status.json \
+  --exclude=./storage/app/private --exclude=./storage/app/public \
   -czf "$STAGE/code.tgz" .
 
 # 2. Installers + manifests
@@ -40,6 +42,7 @@ if [ -n "$RELEASE" ]; then
 fi
 
 scp -q "$STAGE/code.tgz" "$HOST:/tmp/innodesk-code.tgz"
+scp -q "$HERE/../server/native/server-status.sh" "$HOST:/tmp/innodesk-server-status.sh"
 [ -n "$RELEASE" ] && scp -q "$STAGE/release.tgz" "$HOST:/tmp/innodesk-release.tgz"
 
 ssh "$HOST" "SITE=$SITE PHP=$PHP HAS_RELEASE=$([ -n "$RELEASE" ] && echo 1 || echo 0) bash -s" <<'REMOTE'
@@ -62,7 +65,8 @@ fi
 "$PHP" /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction --quiet
 [ -f .env ] || cp .env.example .env
 grep -q '^APP_KEY=base64:' .env || "$PHP" artisan key:generate --force
-mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache
+mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache storage/app
+"$PHP" artisan migrate --force
 "$PHP" artisan config:cache >/dev/null
 "$PHP" artisan route:cache >/dev/null
 "$PHP" artisan view:cache >/dev/null
@@ -76,5 +80,13 @@ mkdir -p "$SITE/.well-known"
 find "$SITE" -mindepth 1 ! -name .user.ini -exec chown -h www:www {} +
 find "$SITE" -path "$SITE/vendor" -prune -o -type d -exec chmod 755 {} +
 chmod -R ug+rwX storage bootstrap/cache
+
+# Cron (root): server status for the admin panel, Laravel scheduler as the web user.
+install -m 750 /tmp/innodesk-server-status.sh /root/innodesk-deploy/server-status.sh 2>/dev/null || true
+( crontab -l 2>/dev/null | grep -v -e innodesk-deploy/server-status.sh -e 'innodesk.innobrains.pk && .*schedule:run'
+  echo "* * * * * /bin/bash /root/innodesk-deploy/server-status.sh >/dev/null 2>&1"
+  echo "* * * * * cd $SITE && runuser -u www -- $PHP artisan schedule:run >/dev/null 2>&1"
+) | crontab -
+/bin/bash /root/innodesk-deploy/server-status.sh || true
 echo "deployed $(date -u +%FT%TZ)"
 REMOTE

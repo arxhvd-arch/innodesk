@@ -29,3 +29,4 @@ Thumbs.db
 # Generated at deploy time
 /public/staff/
 /public/downloads/
+/database/database.sqlite
