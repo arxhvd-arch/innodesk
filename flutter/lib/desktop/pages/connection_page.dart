@@ -20,6 +20,8 @@ import '../../common/widgets/peer_tab_page.dart';
 import '../../common/widgets/autocomplete.dart';
 import '../../models/platform_model.dart';
 import '../../desktop/widgets/material_mod_popup_menu.dart' as mod_menu;
+import '../../innodesk/inno_live.dart';
+import '../../innodesk/inno_views.dart';
 
 class OnlineStatusWidget extends StatefulWidget {
   const OnlineStatusWidget({Key? key, this.onSvcStatusChanged})
@@ -189,7 +191,11 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
 /// Connection page for connecting to a remote peer.
 class ConnectionPage extends StatefulWidget {
-  const ConnectionPage({Key? key}) : super(key: key);
+  // InnoDesk: the device card and notices placed in the InnoDesk home layout.
+  final Widget? innoDeviceCard;
+  final Widget? innoNotices;
+  const ConnectionPage({Key? key, this.innoDeviceCard, this.innoNotices})
+      : super(key: key);
 
   @override
   State<ConnectionPage> createState() => _ConnectionPageState();
@@ -206,6 +212,9 @@ class _ConnectionPageState extends State<ConnectionPage>
   final TextEditingController _idEditingController = TextEditingController();
 
   String selectedConnectionType = 'Connect';
+
+  // InnoDesk: connection mode chosen on the dashboard.
+  InnoConnectMode _innoMode = InnoConnectMode.control;
 
   bool isWindowMinimized = false;
 
@@ -303,6 +312,22 @@ class _ConnectionPageState extends State<ConnectionPage>
 
   @override
   Widget build(BuildContext context) {
+    // InnoDesk: dashboard layout; upstream's ID field and peer list are reused inside it.
+    if (innoDeskUi) {
+      return InnoSupportHomeView(
+        deviceCard: widget.innoDeviceCard ?? const SizedBox.shrink(),
+        notices: widget.innoNotices,
+        connectCard: InnoConnectCard(
+          idField: _buildIdAutocomplete(context),
+          mode: _innoMode,
+          onModeChanged: (m) => setState(() => _innoMode = m),
+          onConnect: () => innoConnect(context, _idController.id, _innoMode,
+              ({bool isFileTransfer = false}) =>
+                  onConnect(isFileTransfer: isFileTransfer)),
+        ),
+        peers: PeerTabPage(),
+      );
+    }
     final isOutgoingOnly = bind.isOutgoingOnly();
     return Column(
       children: [
@@ -375,23 +400,9 @@ class _ConnectionPageState extends State<ConnectionPage>
     );
   }
 
-  /// UI for the remote ID TextField.
-  /// Search for a peer.
-  Widget _buildRemoteIDTextField(BuildContext context) {
-    var w = Container(
-      width: 320 + 20 * 2,
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-      decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(13)),
-          border: Border.all(color: Theme.of(context).colorScheme.background)),
-      child: Ink(
-        child: Column(
-          children: [
-            getConnectionPageTitle(context, false).marginOnly(bottom: 15),
-            Row(
-              children: [
-                Expanded(
-                    child: RawAutocomplete<Peer>(
+  // InnoDesk: the ID input with peer autocomplete, shared by both layouts.
+  Widget _buildIdAutocomplete(BuildContext context) {
+    return RawAutocomplete<Peer>(
                   optionsBuilder: (TextEditingValue textEditingValue) {
                     if (textEditingValue.text == '') {
                       _autocompleteOpts = const Iterable<Peer>.empty();
@@ -547,7 +558,26 @@ class _ConnectionPageState extends State<ConnectionPage>
                               ))),
                     );
                   },
-                )),
+                );
+  }
+
+  /// UI for the remote ID TextField.
+  /// Search for a peer.
+  Widget _buildRemoteIDTextField(BuildContext context) {
+    var w = Container(
+      width: 320 + 20 * 2,
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+      decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(13)),
+          border: Border.all(color: Theme.of(context).colorScheme.background)),
+      child: Ink(
+        child: Column(
+          children: [
+            getConnectionPageTitle(context, false).marginOnly(bottom: 15),
+            Row(
+              children: [
+                Expanded(
+                    child: _buildIdAutocomplete(context)),
               ],
             ),
             Padding(

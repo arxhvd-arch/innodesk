@@ -3067,6 +3067,44 @@ pub fn session_get_common(
 }
 
 #[cfg(target_os = "android")]
+// InnoDesk: set a peer's stored view-only flag before connecting, so the dashboard's
+// "View only" connection mode is applied by the session itself (input is never sent while
+// view_only is set; see LoginConfigHandler in client.rs). The session toolbar can still change it.
+pub fn innodesk_set_peer_view_only(id: String, view_only: bool) -> SyncReturn<bool> {
+    let id = id.replace(' ', "");
+    if id.is_empty() {
+        return SyncReturn(false);
+    }
+    let mut c = PeerConfig::load(&id);
+    c.view_only.v = view_only;
+    c.store(&id);
+    SyncReturn(true)
+}
+
+// InnoDesk: product identity for the UI (About page, Quick Support screen).
+pub fn innodesk_info() -> SyncReturn<String> {
+    let info = serde_json::json!({
+        "product": crate::innodesk::PRODUCT_NAME,
+        "display_name": crate::innodesk::display_name(),
+        "version": crate::innodesk::INNODESK_VERSION,
+        "core_version": crate::VERSION,
+        "edition": match crate::innodesk::edition() {
+            crate::innodesk::Edition::Support => "support",
+            crate::innodesk::Edition::QuickSupport => "quick",
+        },
+        "environment": crate::innodesk::ENVIRONMENT,
+        "server_configured": crate::innodesk::is_server_configured(),
+        "config_version": crate::innodesk::CONFIG_VERSION,
+        "company": crate::innodesk::COMPANY_NAME,
+        "device_name": crate::common::hostname(),
+        "support_phone": crate::innodesk::SUPPORT_PHONE,
+        "support_email": crate::innodesk::SUPPORT_EMAIL,
+        "support_whatsapp": crate::innodesk::SUPPORT_WHATSAPP,
+        "support_website": crate::innodesk::SUPPORT_WEBSITE,
+    });
+    SyncReturn(info.to_string())
+}
+
 pub mod server_side {
     use hbb_common::{config, log};
     use jni::{

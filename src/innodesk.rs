@@ -61,6 +61,13 @@ pub const RELAY_SERVER: &str = env_or(option_env!("INNODESK_RELAY_SERVER"), "");
 pub const SERVER_KEY: &str = env_or(option_env!("INNODESK_SERVER_KEY"), "");
 pub const CONFIG_VERSION: &str = env_or(option_env!("INNODESK_CONFIG_VERSION"), "0");
 
+// Support contact shown in the Quick Support and About screens. Empty values are hidden in the
+// UI; nothing is invented. Set as repository variables (INNODESK_SUPPORT_*).
+pub const SUPPORT_PHONE: &str = env_or(option_env!("INNODESK_SUPPORT_PHONE"), "");
+pub const SUPPORT_EMAIL: &str = env_or(option_env!("INNODESK_SUPPORT_EMAIL"), "");
+pub const SUPPORT_WHATSAPP: &str = env_or(option_env!("INNODESK_SUPPORT_WHATSAPP"), "");
+pub const SUPPORT_WEBSITE: &str = env_or(option_env!("INNODESK_SUPPORT_WEBSITE"), "");
+
 /// Used as the ID server when none was configured at build time. Never resolves.
 pub const UNCONFIGURED_SERVER: &str = "innodesk-server-not-configured.invalid";
 

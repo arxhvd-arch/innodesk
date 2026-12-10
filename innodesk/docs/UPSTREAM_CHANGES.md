@@ -22,3 +22,10 @@ listed, because they cannot conflict.
 | `src/lang.rs` → `translate_locale` | Replaces "RustDesk" in UI strings with the display name | Same reason. `powered_by_me` (the upstream credit) is still excluded from replacement, as upstream does |
 | `flutter/windows/runner/Runner.rc` | File properties: Innobrains Technologies, InnoDesk, version 1.0.0. The copyright line keeps the RustDesk/Purslane attribution | Windows file properties |
 | `res/msi/preprocess.py` → `update_license_file` | Skips the rewrite for InnoDesk | Upstream replaces "RustDesk" and "Purslane" with the app name in `License.rtf` (Purslane's privacy policy). That would misattribute copyright and invent an Innobrains policy. `innodesk/scripts/prepare_msi.py` installs InnoDesk's own notice text instead |
+| Icon and logo files listed above | Now come from the Innobrains brand kit (`innodesk/branding/kit`), per edition, through `apply_branding.py --edition` | Supplied brand kit replaces the generated mark |
+| `flutter/pubspec.yaml` | Registers `assets/innodesk/**` | InnoDesk UI icons, illustrations and logos |
+| `flutter/lib/common.dart` → `MyTheme.lightTheme` / `darkTheme` | Wrapped in `innoApplyLight` / `innoApplyDark`. `accent`, `accent50`, `accent80` and `button` set to #245BEB | Every window uses the InnoDesk palette and type |
+| `flutter/lib/desktop/pages/desktop_home_page.dart` → `build` | Returns the InnoDesk Support or Quick Support layout. The upstream layout stays below, unused | Keeps upstream's state: timers, help cards, window sizing |
+| `flutter/lib/desktop/pages/connection_page.dart` | `ConnectionPage` takes `innoDeviceCard`/`innoNotices`. `build` returns the InnoDesk dashboard. The ID autocomplete moved unchanged into `_buildIdAutocomplete` | Reuses upstream's ID input, autocomplete and peer list |
+| `flutter/windows/runner/main.cpp` | Default window 1000×680 | Spec's default size |
+| `src/flutter_ffi.rs` | New: `innodesk_set_peer_view_only`, `innodesk_info` | The "View only" connection mode sets the peer's stored view-only flag, which the session enforces. The UI also reads product, edition and support contacts |
