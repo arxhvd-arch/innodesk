@@ -3100,8 +3100,15 @@ pub fn innodesk_info() -> SyncReturn<String> {
         "support_email": crate::innodesk::SUPPORT_EMAIL,
         "support_whatsapp": crate::innodesk::SUPPORT_WHATSAPP,
         "support_website": crate::innodesk::SUPPORT_WEBSITE,
+        "portal_url": crate::innodesk::PORTAL_URL,
+        "verify_configured": !crate::innodesk::VERIFY_KEY.is_empty(),
     });
     SyncReturn(info.to_string())
+}
+
+// InnoDesk: check the portal's signature on a "verified technician" answer (Quick Support).
+pub fn innodesk_verify_signature(payload: String, signature: String) -> SyncReturn<bool> {
+    SyncReturn(crate::innodesk::verify_portal_signature(&payload, &signature))
 }
 
 #[cfg(target_os = "android")]

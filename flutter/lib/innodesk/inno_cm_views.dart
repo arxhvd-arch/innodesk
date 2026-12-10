@@ -2,6 +2,7 @@
 // customer sees). Pure views; live wiring is in desktop/pages/server_page.dart.
 import 'package:flutter/material.dart';
 
+import 'inno_assets.dart';
 import 'inno_tokens.dart';
 import 'inno_widgets.dart';
 
@@ -12,7 +13,8 @@ class InnoPermission {
   final String label;
   final String detail;
   final bool enabled;
-  const InnoPermission(this.key, this.icon, this.label, this.detail, this.enabled);
+  const InnoPermission(
+      this.key, this.icon, this.label, this.detail, this.enabled);
 }
 
 /// Permissions as a grid of toggle tiles.
@@ -62,6 +64,9 @@ class InnoIncomingRequestView extends StatelessWidget {
   final bool canAccept; // false when the device only allows password access
   final VoidCallback onAccept;
   final VoidCallback onReject;
+  final InnoVerifyState verify;
+  final String verifiedName;
+  final String verifiedRole;
 
   const InnoIncomingRequestView({
     super.key,
@@ -77,11 +82,17 @@ class InnoIncomingRequestView extends StatelessWidget {
     required this.canAccept,
     required this.onAccept,
     required this.onReject,
+    this.verify = InnoVerifyState.notVerified,
+    this.verifiedName = '',
+    this.verifiedRole = '',
   });
 
   @override
   Widget build(BuildContext context) {
     final p = InnoPalette.of(context);
+    final verified = verify == InnoVerifyState.verified;
+    final shownName =
+        verified && verifiedName.isNotEmpty ? verifiedName : requesterName;
     final mm = (secondsLeft ~/ 60).toString();
     final ss = (secondsLeft % 60).toString().padLeft(2, '0');
     final verb = switch (accessType) {
@@ -104,21 +115,39 @@ class InnoIncomingRequestView extends StatelessWidget {
             decoration: BoxDecoration(
               color: p.surface,
               borderRadius: BorderRadius.circular(InnoRadius.card),
-              border: p.dark ? Border.all(color: p.hairline) : null,
+              border: verified
+                  ? Border.all(color: p.success.withOpacity(0.45), width: 1.4)
+                  : (p.dark ? Border.all(color: p.hairline) : null),
               boxShadow: p.softShadow,
             ),
             child: Column(children: [
-              InnoCountdownAvatar(
-                  name: requesterName,
-                  fraction: secondsLeft / totalSeconds,
-                  size: 48),
+              Stack(clipBehavior: Clip.none, children: [
+                InnoCountdownAvatar(
+                    name: shownName,
+                    fraction: secondsLeft / totalSeconds,
+                    size: 48),
+                if (verified)
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                          color: p.surface, shape: BoxShape.circle),
+                      child: InnoIcon('verified', size: 20, color: p.success),
+                    ),
+                  ),
+              ]),
               const SizedBox(height: InnoSpace.sm),
-              Text(requesterName,
+              Text(shownName,
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: InnoType.cardTitle(p.text).copyWith(fontSize: 16)),
-              Text(verb,
+              Text(
+                  verified && verifiedRole.isNotEmpty
+                      ? '$verifiedRole  ·  $verb'
+                      : verb,
                   textAlign: TextAlign.center,
                   style: InnoType.support(p.muted)),
               const SizedBox(height: InnoSpace.sm),
@@ -127,15 +156,40 @@ class InnoIncomingRequestView extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  InnoChip('Not verified', icon: 'warning', color: p.warning),
+                  switch (verify) {
+                    InnoVerifyState.verified => InnoChip(
+                        'Verified Innobrains staff',
+                        icon: 'verified',
+                        color: p.success),
+                    InnoVerifyState.checking => InnoChip(
+                        'Checking with Innobrains',
+                        icon: 'spinner',
+                        color: p.primary),
+                    InnoVerifyState.unavailable => InnoChip('Could not verify',
+                        icon: 'shield-warning', color: p.warning),
+                    InnoVerifyState.notVerified => InnoChip('Not verified',
+                        icon: 'shield-warning', color: p.warning),
+                  },
                   InnoChip('ID $requesterId', color: p.muted),
                   InnoChip(receivedAt, icon: 'clock', color: p.muted),
                 ],
               ),
               const SizedBox(height: InnoSpace.sm),
-              Text('Accept only if you are expecting Innobrains support.',
+              Text(
+                  switch (verify) {
+                    InnoVerifyState.verified =>
+                      'The Innobrains server confirmed this request comes from a signed-in staff member.',
+                    InnoVerifyState.checking =>
+                      'Confirming with the Innobrains server…',
+                    _ =>
+                      'Innobrains could not confirm who this is. Accept only if you are expecting them.',
+                  },
                   textAlign: TextAlign.center,
-                  style: InnoType.support(p.warning)
+                  style: InnoType.support(switch (verify) {
+                    InnoVerifyState.verified => p.success,
+                    InnoVerifyState.checking => p.muted,
+                    _ => p.warning,
+                  })
                       .copyWith(fontWeight: FontWeight.w600)),
             ]),
           ),
@@ -189,6 +243,7 @@ class InnoSessionHeader extends StatelessWidget {
   final String requesterId;
   final String accessType;
   final bool ended;
+  final bool verified;
   final Widget? trailing;
   const InnoSessionHeader({
     super.key,
@@ -196,6 +251,7 @@ class InnoSessionHeader extends StatelessWidget {
     required this.requesterId,
     required this.accessType,
     required this.ended,
+    this.verified = false,
     this.trailing,
   });
 
@@ -214,12 +270,17 @@ class InnoSessionHeader extends StatelessWidget {
         InnoAvatar(requesterName, size: 36),
         const SizedBox(width: InnoSpace.md),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               InnoStatusDot(c, size: 8, halo: !ended),
               const SizedBox(width: 6),
               Text(ended ? 'Session ended' : 'Session active',
                   style: InnoType.labelStrong(p.text)),
+              if (verified) ...[
+                const SizedBox(width: 8),
+                InnoChip('Verified staff', icon: 'verified', color: p.success),
+              ],
             ]),
             const SizedBox(height: 2),
             Text('$requesterName  ·  $accessType',

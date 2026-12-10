@@ -229,6 +229,8 @@ class InnoSupportShell extends StatelessWidget {
   final ValueChanged<InnoNavTarget> onNavigate;
   final String version;
   final Widget child;
+  /// Staff account card (inno_account_views.dart); replaces the network card when given.
+  final Widget? account;
 
   const InnoSupportShell({
     super.key,
@@ -236,6 +238,7 @@ class InnoSupportShell extends StatelessWidget {
     required this.onNavigate,
     required this.version,
     required this.child,
+    this.account,
   });
 
   @override
@@ -280,7 +283,7 @@ class InnoSupportShell extends StatelessWidget {
                     selected: selected == InnoNavTarget.about,
                     onTap: () => onNavigate(InnoNavTarget.about)),
                 const Spacer(),
-                Container(
+                if (account != null) account! else Container(
                   padding: const EdgeInsets.all(InnoSpace.md),
                   decoration: BoxDecoration(
                     color: p.primarySurface,
@@ -527,7 +530,7 @@ class InnoQuickSupportView extends StatelessWidget {
                       Expanded(
                         child: InnoSoftButton(
                             label: phone!,
-                            icon: 'user',
+                            icon: 'phone',
                             color: p.primary,
                             onPressed: onCall),
                       ),
@@ -537,7 +540,7 @@ class InnoQuickSupportView extends StatelessWidget {
                       Expanded(
                         child: InnoSoftButton(
                             label: 'WhatsApp',
-                            icon: 'chat',
+                            icon: 'whatsapp',
                             color: InnoColors.whatsapp,
                             onPressed: onWhatsApp),
                       ),
@@ -555,7 +558,7 @@ class InnoQuickSupportView extends StatelessWidget {
                       message: 'Closes InnoDesk. This computer stops accepting support requests.',
                       child: InnoSoftButton(
                           label: 'Close InnoDesk',
-                          icon: 'close',
+                          icon: 'power',
                           height: 34,
                           onPressed: onQuit),
                     ),

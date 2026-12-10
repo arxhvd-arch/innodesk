@@ -2,11 +2,55 @@
 // innodesk/scripts/apply_branding.py).
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'inno_tokens.dart';
 
-/// Icons from the kit's 24-unit outline set (04_UI_Icons). The SVG strokes are recoloured with
-/// [color] (default: current text colour) so one set serves light and dark themes.
+/// Icon set: Phosphor (MIT, phosphor_flutter) in the duotone weight - a solid tint behind a
+/// 1.5 px outline - which reads richer than plain outlines at small sizes. Names are InnoDesk's own;
+/// a name without a mapping falls back to the brand kit's outline SVG (04_UI_Icons).
+const Map<String, IconData> kInnoIcons = {
+  'home': PhosphorIconsDuotone.house,
+  'settings': PhosphorIconsDuotone.gearSix,
+  'info': PhosphorIconsDuotone.info,
+  'copy': PhosphorIconsDuotone.copy,
+  'shield': PhosphorIconsDuotone.shieldCheck,
+  'shield-warning': PhosphorIconsDuotone.shieldWarning,
+  'verified': PhosphorIconsDuotone.sealCheck,
+  'monitor': PhosphorIconsDuotone.monitor,
+  'desktop': PhosphorIconsDuotone.desktop,
+  'lock': PhosphorIconsDuotone.lockSimple,
+  'key': PhosphorIconsDuotone.key,
+  'arrow-right': PhosphorIconsBold.arrowRight,
+  'mouse': PhosphorIconsDuotone.cursorClick,
+  'eye': PhosphorIconsDuotone.eye,
+  'folder': PhosphorIconsDuotone.folderOpen,
+  'file': PhosphorIconsDuotone.folderOpen,
+  'user': PhosphorIconsDuotone.user,
+  'staff': PhosphorIconsDuotone.identificationBadge,
+  'phone': PhosphorIconsDuotone.phone,
+  'whatsapp': PhosphorIconsDuotone.whatsappLogo,
+  'chat': PhosphorIconsDuotone.chatCircleDots,
+  'close': PhosphorIconsBold.x,
+  'power': PhosphorIconsDuotone.power,
+  'check': PhosphorIconsBold.check,
+  'warning': PhosphorIconsDuotone.warning,
+  'clock': PhosphorIconsDuotone.clock,
+  'refresh': PhosphorIconsDuotone.arrowsClockwise,
+  'clipboard': PhosphorIconsDuotone.clipboardText,
+  'volume': PhosphorIconsDuotone.speakerHigh,
+  'audio': PhosphorIconsDuotone.speakerHigh,
+  'keyboard': PhosphorIconsDuotone.keyboard,
+  'sign-in': PhosphorIconsDuotone.signIn,
+  'sign-out': PhosphorIconsDuotone.signOut,
+  'email': PhosphorIconsDuotone.envelopeSimple,
+  'headset': PhosphorIconsDuotone.headset,
+  'network': PhosphorIconsDuotone.globeHemisphereEast,
+  'devices': PhosphorIconsDuotone.devices,
+  'history': PhosphorIconsDuotone.clockCounterClockwise,
+  'spinner': PhosphorIconsBold.circleNotch,
+};
+
 class InnoIcon extends StatelessWidget {
   final String name;
   final double size;
@@ -16,6 +60,11 @@ class InnoIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color ?? InnoPalette.of(context).text;
+    final icon = kInnoIcons[name];
+    if (icon != null) {
+      return PhosphorIcon(icon,
+          size: size + 1, color: c, duotoneSecondaryOpacity: 0.24);
+    }
     return SvgPicture.asset(
       'assets/innodesk/icons/light/$name.svg',
       width: size,
@@ -45,6 +94,7 @@ class InnoIllustration extends StatelessWidget {
 /// Edition logo (icon + wordmark + edition label), light or dark by theme.
 class InnoLogo extends StatelessWidget {
   final double height;
+
   /// All-white logo for cobalt hero surfaces.
   final bool onDark;
   const InnoLogo({super.key, this.height = 36, this.onDark = false});
@@ -64,8 +114,7 @@ class InnoAppIcon extends StatelessWidget {
   const InnoAppIcon({super.key, this.size = 32});
 
   @override
-  Widget build(BuildContext context) => SvgPicture.asset(
-      'assets/innodesk/app_icon.svg',
-      width: size,
-      height: size);
+  Widget build(BuildContext context) =>
+      SvgPicture.asset('assets/innodesk/app_icon.svg',
+          width: size, height: size);
 }

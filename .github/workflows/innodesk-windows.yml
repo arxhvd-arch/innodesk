@@ -86,6 +86,8 @@ jobs:
       INNODESK_SUPPORT_EMAIL: ${{ vars.INNODESK_SUPPORT_EMAIL }}
       INNODESK_SUPPORT_WHATSAPP: ${{ vars.INNODESK_SUPPORT_WHATSAPP }}
       INNODESK_SUPPORT_WEBSITE: ${{ vars.INNODESK_SUPPORT_WEBSITE }}
+      INNODESK_PORTAL_URL: ${{ vars.INNODESK_PORTAL_URL }}
+      INNODESK_VERIFY_KEY: ${{ vars.INNODESK_VERIFY_KEY }}
       EDITION_LABEL: ${{ matrix.edition == 'quick' && 'QuickSupport' || 'Support' }}
     steps:
       - name: Export GitHub Actions cache environment variables

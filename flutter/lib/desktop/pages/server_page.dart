@@ -23,6 +23,8 @@ import '../../models/platform_model.dart';
 import '../../models/server_model.dart';
 import '../../innodesk/inno_cm_views.dart';
 import '../../innodesk/inno_live.dart' show innoDeskUi;
+import '../../innodesk/inno_account.dart' show InnoVerifier, InnoVerification;
+import '../../innodesk/inno_widgets.dart' show InnoVerifyState;
 
 /// Set only by this window's own close control, and only once the user has confirmed. Any other
 /// way the window can go - a session logout closing every window, the window manager, a native
@@ -413,12 +415,19 @@ class _InnoConnectionCardState extends State<_InnoConnectionCard> {
   final DateTime _received = DateTime.now();
   int _left = _kInnoRequestTimeout;
   Timer? _timer;
+  // Is the requester signed-in Innobrains staff? Asked once per request (see inno_account.dart).
+  InnoVerification _verify =
+      const InnoVerification(InnoVerifyState.checking);
+  StreamSubscription<InnoVerification>? _verifySub;
 
   Client get c => widget.client;
 
   @override
   void initState() {
     super.initState();
+    _verifySub = InnoVerifier.watch(c.peerId).listen((v) {
+      if (mounted) setState(() => _verify = v);
+    });
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (c.authorized || c.disconnected) {
         t.cancel();
@@ -436,6 +445,7 @@ class _InnoConnectionCardState extends State<_InnoConnectionCard> {
   @override
   void dispose() {
     _timer?.cancel();
+    _verifySub?.cancel();
     super.dispose();
   }
 
@@ -498,6 +508,9 @@ class _InnoConnectionCardState extends State<_InnoConnectionCard> {
           canAccept: model.approveMode != 'password',
           onAccept: () => model.sendLoginResponse(c, true),
           onReject: () => bind.cmCloseConnection(connId: c.id),
+          verify: _verify.state,
+          verifiedName: _verify.name,
+          verifiedRole: _verify.role,
         );
       }
       // Accepted or ended: InnoDesk header, then upstream's permission board and controls
@@ -511,6 +524,7 @@ class _InnoConnectionCardState extends State<_InnoConnectionCard> {
             requesterId: c.peerId,
             accessType: _innoAccessType(c),
             ended: c.disconnected,
+            verified: _verify.state == InnoVerifyState.verified,
           ),
           if (!c.disconnected &&
               (c.type_() == ClientType.remote ||

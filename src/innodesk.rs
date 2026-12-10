@@ -17,6 +17,8 @@
 //! | `INNODESK_RELAY_SERVER`   | host or host:port of hbbr      | derived by hbbs |
 //! | `INNODESK_SERVER_KEY`     | hbbs public key (`id_ed25519.pub`, base64) | (none) |
 //! | `INNODESK_CONFIG_VERSION` | free-form label                | `0`             |
+//! | `INNODESK_PORTAL_URL`     | staff portal base URL (https)  | (none: no sign-in or verification) |
+//! | `INNODESK_VERIFY_KEY`     | portal's Ed25519 public key (base64) for "verified technician" answers | (none) |
 //!
 //! Only the server's *public* key is ever compiled in. The private key stays on the server.
 //!
@@ -67,6 +69,27 @@ pub const SUPPORT_PHONE: &str = env_or(option_env!("INNODESK_SUPPORT_PHONE"), ""
 pub const SUPPORT_EMAIL: &str = env_or(option_env!("INNODESK_SUPPORT_EMAIL"), "");
 pub const SUPPORT_WHATSAPP: &str = env_or(option_env!("INNODESK_SUPPORT_WHATSAPP"), "");
 pub const SUPPORT_WEBSITE: &str = env_or(option_env!("INNODESK_SUPPORT_WEBSITE"), "");
+
+// Staff portal (Laravel, innodesk/web). The Support app signs staff in and reports sessions there;
+// Quick Support asks it whether a connection request comes from a signed-in staff member.
+pub const PORTAL_URL: &str = env_or(option_env!("INNODESK_PORTAL_URL"), "");
+pub const VERIFY_KEY: &str = env_or(option_env!("INNODESK_VERIFY_KEY"), "");
+
+/// Checks a "verified technician" answer from the portal against the compiled-in public key.
+/// Without a compiled-in key nothing is ever shown as verified.
+pub fn verify_portal_signature(payload: &str, signature_b64: &str) -> bool {
+    use hbb_common::base64::{engine::general_purpose::STANDARD, Engine as _};
+    use hbb_common::sodiumoxide::crypto::sign;
+    let (Ok(pk), Ok(sig)) = (STANDARD.decode(VERIFY_KEY.trim()), STANDARD.decode(signature_b64.trim()))
+    else {
+        return false;
+    };
+    let (Some(pk), Ok(sig)) = (sign::PublicKey::from_slice(&pk), sign::Signature::from_bytes(&sig))
+    else {
+        return false;
+    };
+    sign::verify_detached(&sig, payload.as_bytes(), &pk)
+}
 
 /// Used as the ID server when none was configured at build time. Never resolves.
 pub const UNCONFIGURED_SERVER: &str = "innodesk-server-not-configured.invalid";
@@ -214,6 +237,11 @@ pub fn apply() {
         insert(defaults, k, v);
     }
     insert(&config::DEFAULT_LOCAL_SETTINGS, "enable-check-update", "N");
+
+    // Remote view fits the session window by default. Upstream opens desktop sessions at 1:1
+    // ("original"), so a remote screen as large as the local one pans with every mouse move unless
+    // the window is full screen. Staff can still pick "Original" per device in the session toolbar.
+    insert(&config::DEFAULT_DISPLAY_SETTINGS, config::keys::OPTION_VIEW_STYLE, "adaptive");
 
     if edition() == Edition::QuickSupport {
         // Not changeable on a customer's machine: no unattended access, no direct IP access,

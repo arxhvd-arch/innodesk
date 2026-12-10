@@ -18,6 +18,8 @@ return [
     // Authenticator (TOTP) for staff sign-in: optional per user unless this is true.
     'require_2fa' => (bool) env('INNODESK_REQUIRE_2FA', false),
     // Staff downloads: let nginx send the file (internal location /_innodesk_releases/).
+    // Ed25519 secret key that signs "verified technician" answers (php artisan innodesk:verify-key).
+    'verify_key_path' => env('INNODESK_VERIFY_KEY_PATH', storage_path('app/verify-ed25519.key')),
     'x_accel' => (bool) env('INNODESK_X_ACCEL', false),
     // Public installers are served through Cloudflare's cache (download.innobrains.pk, proxied).
     'download_host' => rtrim(env('DOWNLOAD_HOST', 'https://download.innobrains.pk'), '/'),

@@ -153,6 +153,9 @@ class InnoHero extends StatelessWidget {
   }
 }
 
+/// Is an incoming request from signed-in Innobrains staff? (Quick Support, see inno_account.dart.)
+enum InnoVerifyState { checking, verified, notVerified, unavailable }
+
 /// Connection / readiness states shown to people. Each maps to a real signal (inno_live.dart).
 enum InnoConnState {
   initializing,

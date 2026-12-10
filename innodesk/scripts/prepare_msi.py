@@ -5,6 +5,7 @@ Run from the repository root after the Flutter build, before res/msi/preprocess.
 
 - Copies the built program folder to --out and renames rustdesk.exe to InnoDesk.exe. Upstream's
   preprocess.py locates the app as <app-name>.exe, and the MSI installs it under that name.
+- Uses the InnoDesk installer art (innodesk/installer/art) for the MSI dialogs.
 - Replaces res/msi/Package/License.rtf (upstream's text is Purslane Tech's privacy policy, which
   does not apply to InnoDesk) with innodesk/installer/License.rtf, filling in the source-code
   offer and contact from the environment (repository variables in CI).
@@ -63,6 +64,22 @@ def main():
     if "@INNODESK_" in text:
         raise SystemExit("unreplaced placeholder in License.rtf")
     (ROOT / "res/msi/Package/License.rtf").write_text(text, encoding="utf-8")
+
+    # InnoDesk installer art (innodesk/installer/art, built by make_installer_art.py) instead of
+    # WiX's stock bitmaps: 493x312 dialog (welcome/finish pages) and 493x58 banner (inner pages).
+    res = ROOT / "res/msi/Package/Resources"
+    for name in ("dialog", "banner"):
+        shutil.copyfile(ROOT / f"innodesk/installer/art/{name}.bmp", res / f"innodesk_{name}.bmp")
+    wxs = ROOT / "res/msi/Package/Package.wxs"
+    w = wxs.read_text(encoding="utf-8")
+    anchor = '<WixVariable Id="WixUILicenseRtf" Value="License.rtf" />'
+    if anchor not in w:
+        raise SystemExit("Package.wxs: license WixVariable not found")
+    if "WixUIDialogBmp" not in w:
+        w = w.replace(anchor, anchor
+                      + '\n\t\t<WixVariable Id="WixUIDialogBmp" Value="Resources\\innodesk_dialog.bmp" />'
+                      + '\n\t\t<WixVariable Id="WixUIBannerBmp" Value="Resources\\innodesk_banner.bmp" />')
+        wxs.write_text(w, encoding="utf-8")
 
     url = os.environ.get("INNODESK_WEBSITE_URL") or ""
     arp = {"Contact": {"msi": "ARPCONTACT", "v": "Innobrains Technologies"}}

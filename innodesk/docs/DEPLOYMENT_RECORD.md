@@ -156,3 +156,33 @@ client, with a round trip of 330–380 ms. Chrome stayed at 0 bytes and the down
     downloads: 200, attachment, 26,538,300 bytes, SHA-256 `039744170a8cd749…`, which matches the
     build.
   - The audit log keeps that account's sign-in and download entries; its user row is gone.
+
+## 2026-12-11: verified technician check
+
+- **New endpoint:** `POST /api/v1/verify` (public, 60 requests per minute per IP).
+  - Input: `{customer_peer_id, technician_peer_id}`.
+  - Returns `verified: true` only when an active staff member's Support app reported a session
+    from that technician device to that customer in the last 5 minutes, and the session has not
+    ended.
+  - The answer carries only the staff member's name and role. It is signed with Ed25519 and valid
+    for 10 minutes.
+  - Each session is marked `verified` and written to the audit log once (`session.verified`).
+- **Signing key:** `storage/app/verify-ed25519.key`, owned by `www`, mode 600.
+  - It was created by `php artisan innodesk:verify-key --generate`, which `deploy.sh` runs and
+    which never replaces an existing key.
+  - The public key is the repository variable `INNODESK_VERIFY_KEY`. Apps built with it reject
+    unsigned or altered answers.
+  - **If the key is lost, every app must be rebuilt with a new public key.**
+  - It is included in the daily GPG backup (`backup-native.sh` now also adds the portal key and a
+    `pg_dump` of the `innodesk` database).
+- **Repository variables added:**
+  - `INNODESK_PORTAL_URL=https://innodesk.innobrains.pk`
+  - `INNODESK_VERIFY_KEY` (public key)
+- **Hardening:**
+  - `/www/backup/innodesk-site` is now `700`, and its archives are `600`. They were world-readable
+    and contain `.env`.
+  - `deploy.sh` keeps them that way.
+- **Known limitation:** the technician device ID that the customer's app sees comes from the
+  connecting app itself. Someone with a modified client who knows a real technician's device ID
+  could show as verified only while that technician is connecting to the same customer. The
+  window is at most 5 minutes, and the session must not have ended.

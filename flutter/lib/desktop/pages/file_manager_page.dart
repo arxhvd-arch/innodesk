@@ -26,6 +26,7 @@ import '../../common.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
 import '../widgets/popup_menu.dart';
+import '../../innodesk/inno_account.dart' show InnoSessionReporter; // InnoDesk
 
 /// status of location bar
 enum LocationStatus {
@@ -83,6 +84,7 @@ class FileManagerPage extends StatefulWidget {
 
 class _FileManagerPageState extends State<FileManagerPage>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
+  InnoSessionReporter? _innoReport; // InnoDesk
   final _mouseFocusScope = Rx<MouseFocusScope>(MouseFocusScope.none);
 
   final _dropMaskVisible = false.obs; // TODO impl drop mask
@@ -110,6 +112,8 @@ class _FileManagerPageState extends State<FileManagerPage>
           .showLoading(translate('Connecting...'), onCancel: closeConnection);
     });
     Get.put<FFI>(_ffi, tag: 'ft_${widget.id}');
+    // InnoDesk: report the file transfer session to the staff portal (no-op when signed out).
+    _innoReport = InnoSessionReporter.start(widget.id, 'file', _ffi);
     WakelockManager.enable(_uniqueKey);
     if (isWeb) {
       _ffi.ffiModel.updateEventListener(_ffi.sessionId, widget.id);
@@ -125,6 +129,7 @@ class _FileManagerPageState extends State<FileManagerPage>
 
   @override
   void dispose() {
+    _innoReport?.end(); // InnoDesk
     model.close().whenComplete(() {
       _ffi.close();
       _ffi.dialogManager.dismissAll();

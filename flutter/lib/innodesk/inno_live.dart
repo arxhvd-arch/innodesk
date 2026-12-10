@@ -19,6 +19,8 @@ import '../models/peer_model.dart';
 import '../models/server_model.dart';
 import '../models/state_model.dart';
 import '../models/platform_model.dart';
+import 'inno_account.dart';
+import 'inno_account_views.dart';
 import 'inno_views.dart';
 import 'inno_widgets.dart';
 
@@ -48,6 +50,8 @@ class InnoInfo {
   static bool get serverConfigured => _data['server_configured'] == true;
 
   static String get supportPhone => _s('support_phone');
+  static String get portalUrl => _s('portal_url');
+  static bool get verifyConfigured => _data['verify_configured'] == true;
   static String get supportWhatsApp => _s('support_whatsapp');
 
   static String _digits(String s) => s.replaceAll(RegExp(r'[^0-9]'), '');
@@ -96,8 +100,8 @@ class _InnoStatusBuilderState extends State<InnoStatusBuilder> {
   Future<void> _poll() async {
     InnoConnState next;
     try {
-      final status = jsonDecode(await bind.mainGetConnectStatus())
-          as Map<String, dynamic>;
+      final status =
+          jsonDecode(await bind.mainGetConnectStatus()) as Map<String, dynamic>;
       final n = status['status_num'] as int;
       stateGlobal.svcStatus.value = n == 1
           ? SvcStatus.ready
@@ -151,7 +155,8 @@ class InnoLiveDeviceCard extends StatelessWidget {
             state: state,
             approvalRequired: model.approveMode == 'click',
             oneTimePassword: showOneTime ? model.serverPasswd.text : null,
-            onCopyId: () => _copy(model.serverId.text.replaceAll(' ', ''), 'ID'),
+            onCopyId: () =>
+                _copy(model.serverId.text.replaceAll(' ', ''), 'ID'),
             onCopyPassword:
                 showOneTime ? () => _copy(model.serverPasswd.text, 'pw') : null,
             onRefreshPassword:
@@ -164,17 +169,76 @@ class InnoLiveDeviceCard extends StatelessWidget {
   }
 }
 
+/// Opens the staff sign-in dialog (Support edition).
+Future<void> innoShowSignIn(BuildContext context) {
+  final host = Uri.tryParse(InnoInfo.portalUrl)?.host ?? '';
+  return showDialog(
+    context: context,
+    barrierColor: const Color(0x6614213D),
+    builder: (ctx) => Center(
+      child: Material(
+        type: MaterialType.transparency,
+        child: InnoSignInPanel(
+          portalHost: host,
+          onSubmit: (e, pw, code) async {
+            final r = await InnoAccount.signIn(e, pw, code);
+            return (ok: r.ok, needsCode: r.needsCode, message: r.message);
+          },
+          onDone: () {
+            Navigator.of(ctx).pop();
+            showToast('Signed in. Customers will see you as verified.');
+          },
+          onCancel: () => Navigator.of(ctx).pop(),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Sidebar account card bound to [InnoAccount].
+class InnoLiveAccountCard extends StatelessWidget {
+  const InnoLiveAccountCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<InnoStaff?>(
+      valueListenable: InnoAccount.current,
+      builder: (context, staff, _) => InnoAccountCard(
+        name: staff?.name,
+        role: staff?.role ?? '',
+        version: InnoInfo.version,
+        onSignIn: () => innoShowSignIn(context),
+        onSignOut: () => InnoAccount.signOut(),
+      ),
+    );
+  }
+}
+
 /// Support edition home: navigation shell around upstream's ConnectionPage, which renders the
 /// InnoDesk home view (device card, connect card, peers).
-class InnoSupportLiveHome extends StatelessWidget {
+class InnoSupportLiveHome extends StatefulWidget {
   final Widget? notices;
   const InnoSupportLiveHome({super.key, this.notices});
 
   @override
+  State<InnoSupportLiveHome> createState() => _InnoSupportLiveHomeState();
+}
+
+class _InnoSupportLiveHomeState extends State<InnoSupportLiveHome> {
+  @override
+  void initState() {
+    super.initState();
+    // Picks up a token revoked from the portal (or an expired one).
+    if (InnoAccount.available) InnoAccount.refresh();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final notices = widget.notices;
     return InnoSupportShell(
       selected: InnoNavTarget.home,
       version: InnoInfo.version,
+      account: InnoAccount.available ? const InnoLiveAccountCard() : null,
       onNavigate: (t) {
         switch (t) {
           case InnoNavTarget.home:
@@ -187,7 +251,20 @@ class InnoSupportLiveHome extends StatelessWidget {
       },
       child: ConnectionPage(
         innoDeviceCard: const InnoLiveDeviceCard(),
-        innoNotices: notices,
+        innoNotices: !InnoAccount.available
+            ? notices
+            : ValueListenableBuilder<InnoStaff?>(
+                valueListenable: InnoAccount.current,
+                builder: (context, staff, _) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (staff == null)
+                      InnoSignInNotice(onSignIn: () => innoShowSignIn(context)),
+                    if (notices != null) notices,
+                  ],
+                ),
+              ),
       ),
     );
   }
@@ -292,7 +369,9 @@ class _InnoLiveRecentPeersState extends State<InnoLiveRecentPeers> {
           tiles: peers.map((Peer peer) {
             final name = peer.alias.isNotEmpty
                 ? peer.alias
-                : (peer.hostname.isNotEmpty ? peer.hostname : formatID(peer.id));
+                : (peer.hostname.isNotEmpty
+                    ? peer.hostname
+                    : formatID(peer.id));
             return InnoPeerTile(
               key: ValueKey(peer.id),
               name: name,
@@ -311,8 +390,7 @@ class _InnoLiveRecentPeersState extends State<InnoLiveRecentPeers> {
 
 /// Applies the dashboard's connection mode to a peer, then starts the session through upstream's
 /// `connect`. View only is stored in the peer's config, which the session enforces.
-void innoConnect(
-    BuildContext context, String rawId, InnoConnectMode mode,
+void innoConnect(BuildContext context, String rawId, InnoConnectMode mode,
     void Function({bool isFileTransfer}) upstreamConnect) {
   final id = rawId.replaceAll(' ', '').trim();
   if (id.isEmpty) {

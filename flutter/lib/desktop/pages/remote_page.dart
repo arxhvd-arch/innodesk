@@ -24,6 +24,7 @@ import '../widgets/remote_toolbar.dart';
 import '../widgets/kb_layout_type_chooser.dart';
 import '../widgets/tabbar_widget.dart';
 import 'macos_full_screen_focus_recovery.dart';
+import '../../innodesk/inno_account.dart' show InnoSessionReporter; // InnoDesk
 
 import 'package:flutter_hbb/native/custom_cursor.dart'
     if (dart.library.html) 'package:flutter_hbb/web/custom_cursor.dart';
@@ -89,6 +90,7 @@ class _RemotePageState extends State<RemotePage>
         MultiWindowListener,
         WidgetsBindingObserver,
         TickerProviderStateMixin {
+  InnoSessionReporter? _innoReport; // InnoDesk
   Timer? _timer;
   String keyboardMode = "legacy";
   bool _isWindowBlur = false;
@@ -206,6 +208,15 @@ class _RemotePageState extends State<RemotePage>
           sessionId: sessionId, arg: 'show-remote-cursor');
       _zoomCursor.value = bind.sessionGetToggleOptionSync(
           sessionId: sessionId, arg: kOptionZoomCursor);
+      // InnoDesk: report the session to the staff portal (session tracking, and the "verified
+      // technician" check on the customer's side). No-op when not signed in.
+      _innoReport = InnoSessionReporter.start(
+          widget.id,
+          bind.sessionGetToggleOptionSync(
+                  sessionId: sessionId, arg: kOptionToggleViewOnly)
+              ? 'view'
+              : 'control',
+          _ffi);
     });
     DesktopMultiWindow.addListener(this);
     // if (!_isCustomCursorInited) {
@@ -653,6 +664,8 @@ class _RemotePageState extends State<RemotePage>
   @override
   Future<void> dispose() async {
     final closeSession = closeSessionOnDispose.remove(widget.id) ?? true;
+    // InnoDesk: a tab moved to another window keeps its session open.
+    closeSession ? _innoReport?.end() : _innoReport?.detach();
 
     // https://github.com/flutter/flutter/issues/64935
     if (isMacOS) {

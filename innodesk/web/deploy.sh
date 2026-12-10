@@ -33,7 +33,7 @@ tar -C "$HERE" --exclude=./vendor --exclude=./node_modules --exclude=./.env --ex
   --exclude=./public/staff --exclude=./public/downloads --exclude=./tests --exclude=./deploy.sh \
   --exclude=./database/database.sqlite --exclude=./storage/app/server-status.json \
   --exclude=./storage/app/private --exclude=./storage/app/public --exclude=./storage/app/releases \
-  -czf "$STAGE/code.tgz" .
+  --exclude=./storage/app/verify-ed25519.key -czf "$STAGE/code.tgz" .
 
 # 2. Installers + manifests
 if [ -n "$RELEASE" ]; then
@@ -48,9 +48,11 @@ scp -q "$HERE/../server/native/server-status.sh" "$HOST:/tmp/innodesk-server-sta
 ssh "$HOST" "SITE=$SITE PHP=$PHP HAS_RELEASE=$([ -n "$RELEASE" ] && echo 1 || echo 0) bash -s" <<'REMOTE'
 set -euo pipefail
 cd "$SITE"
-mkdir -p /www/backup/innodesk-site
-tar --exclude=./public/downloads --exclude=./storage/app/releases --exclude=./vendor \
-    -czf "/www/backup/innodesk-site/site-$(date -u +%Y%m%dT%H%M%SZ).tgz" -C "$SITE" . 2>/dev/null || true
+# Backups hold .env and the signing key: root only.
+mkdir -p /www/backup/innodesk-site && chmod 700 /www/backup/innodesk-site
+( umask 077; tar --exclude=./public/downloads --exclude=./storage/app/releases --exclude=./vendor \
+    -czf "/www/backup/innodesk-site/site-$(date -u +%Y%m%dT%H%M%SZ).tgz" -C "$SITE" . 2>/dev/null || true )
+chmod 600 /www/backup/innodesk-site/site-*.tgz
 ls -1t /www/backup/innodesk-site/site-*.tgz | tail -n +11 | xargs -r rm -f
 
 # First Laravel deploy: remove the earlier static site (aaPanel's own files stay).
@@ -71,6 +73,8 @@ rm -rf public/staff   # old basic-auth staff page (replaced by /admin/downloads)
 grep -q '^APP_KEY=base64:' .env || "$PHP" artisan key:generate --force
 mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache storage/app
 "$PHP" artisan migrate --force
+# Signing key for "verified technician" answers: created once, never replaced (apps embed its public key).
+"$PHP" artisan innodesk:verify-key --generate >/dev/null
 "$PHP" artisan config:cache >/dev/null
 "$PHP" artisan route:cache >/dev/null
 "$PHP" artisan view:cache >/dev/null
@@ -83,6 +87,7 @@ mkdir -p "$SITE/.well-known"
 find "$SITE" -mindepth 1 ! -name .user.ini -exec chown -h www:www {} +
 find "$SITE" -path "$SITE/vendor" -prune -o -type d -exec chmod 755 {} +
 chmod -R ug+rwX storage bootstrap/cache
+chmod 600 storage/app/verify-ed25519.key
 
 # Cron (root): server status for the admin panel, Laravel scheduler as the web user.
 install -m 750 /tmp/innodesk-server-status.sh /root/innodesk-deploy/server-status.sh 2>/dev/null || true

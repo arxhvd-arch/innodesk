@@ -9,6 +9,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hbb/innodesk/inno_account_views.dart';
 import 'package:flutter_hbb/innodesk/inno_cm_views.dart';
 import 'package:flutter_hbb/innodesk/inno_theme.dart';
 import 'package:flutter_hbb/innodesk/inno_tokens.dart';
@@ -26,6 +27,12 @@ Future<void> _loadFonts() async {
     }
   }
   await loader.load();
+  // Phosphor icon fonts (package assets).
+  for (final style in ['Duotone', 'Bold']) {
+    final f = FontLoader('packages/phosphor_flutter/Phosphor$style');
+    f.addFont(rootBundle.load('packages/phosphor_flutter/lib/fonts/Phosphor-$style.ttf'));
+    await f.load();
+  }
 }
 
 ThemeData _theme(bool dark) => dark
@@ -111,6 +118,12 @@ void main() {
           selected: InnoNavTarget.home,
           onNavigate: (_) {},
           version: '1.0.0',
+          account: InnoAccountCard(
+              name: 'Ali Raza',
+              role: 'Technician',
+              version: '1.0.0',
+              onSignIn: () {},
+              onSignOut: () {}),
           child: InnoSupportHomeView(
             deviceCard: InnoDeviceCard(
               id: '736 204 159',
@@ -155,15 +168,24 @@ void main() {
     });
   }
 
-  for (final dark in [false, true]) {
-    testWidgets('incoming request ${dark ? 'dark' : 'light'}', (tester) async {
+  for (final (dark, verify, name) in [
+    (false, InnoVerifyState.notVerified, 'incoming-request'),
+    (true, InnoVerifyState.notVerified, 'incoming-request'),
+    (false, InnoVerifyState.verified, 'incoming-request-verified'),
+    (true, InnoVerifyState.verified, 'incoming-request-verified'),
+    (false, InnoVerifyState.checking, 'incoming-request-checking'),
+  ]) {
+    testWidgets('$name ${dark ? 'dark' : 'light'}', (tester) async {
       await _shot(
         tester,
-        'incoming-request',
-        const Size(380, 580),
+        name,
+        const Size(380, 600),
         dark,
         InnoIncomingRequestView(
-          requesterName: 'Ahmed (Innobrains Support)',
+          verify: verify,
+          verifiedName: 'Ali Raza',
+          verifiedRole: 'Technician',
+          requesterName: 'ali-pc',
           requesterId: '736 204 159',
           accessType: 'Remote control',
           receivedAt: '2:41 PM',
@@ -188,6 +210,55 @@ void main() {
     });
   }
 
+  for (final dark in [false, true]) {
+    testWidgets('sign in ${dark ? 'dark' : 'light'}', (tester) async {
+      await _shot(
+        tester,
+        'sign-in',
+        const Size(480, 420),
+        dark,
+        Center(
+          child: InnoSignInPanel(
+            portalHost: 'innodesk.innobrains.pk',
+            onSubmit: (_, __, ___) async =>
+                (ok: false, needsCode: false, message: null),
+            onDone: () {},
+            onCancel: () {},
+          ),
+        ),
+      );
+    });
+  }
+
+  testWidgets('signed out sidebar light', (tester) async {
+    await _shot(
+      tester,
+      'account-signed-out',
+      const Size(760, 300),
+      false,
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(
+          width: 200,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: InnoAccountCard(
+                name: null,
+                role: '',
+                version: '1.0.0',
+                onSignIn: () {},
+                onSignOut: () {}),
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: InnoSignInNotice(onSignIn: () {}),
+          ),
+        ),
+      ]),
+    );
+  });
+
   testWidgets('session header light', (tester) async {
     await _shot(
       tester,
@@ -199,6 +270,7 @@ void main() {
             requesterName: 'Ahmed (Innobrains Support)',
             requesterId: '736 204 159',
             accessType: 'Remote control',
+            verified: true,
             ended: false),
         InnoSessionHeader(
             requesterName: 'Ahmed (Innobrains Support)',
