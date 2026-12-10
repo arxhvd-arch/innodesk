@@ -1150,7 +1150,9 @@ pub fn main_get_app_name() -> String {
 }
 
 pub fn main_get_app_name_sync() -> SyncReturn<String> {
-    SyncReturn(get_app_name())
+    // InnoDesk: the UI shows the display name ("InnoDesk Quick Support"); the async
+    // main_get_app_name keeps the internal name, which install_page uses for the install path.
+    SyncReturn(crate::innodesk::display_name().to_owned())
 }
 
 pub fn main_uri_prefix_sync() -> SyncReturn<String> {

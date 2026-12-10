@@ -116,6 +116,16 @@ pub const fn app_name() -> &'static str {
     }
 }
 
+/// Product name shown to people: window titles and UI text. Differs from `app_name()` only for
+/// Quick Support, whose internal name has no space.
+#[inline]
+pub const fn display_name() -> &'static str {
+    match edition() {
+        Edition::Support => "InnoDesk",
+        Edition::QuickSupport => "InnoDesk Quick Support",
+    }
+}
+
 /// Returns the ID server the client uses. Never empty and never a RustDesk public server.
 pub fn id_server() -> &'static str {
     if ID_SERVER.is_empty() {
