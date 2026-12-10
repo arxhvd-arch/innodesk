@@ -106,7 +106,7 @@ class StaffController extends Controller
         $staff->tokens()->delete();
         AuditLog::record('staff.2fa_reset', $staff);
 
-        return back()->with('status', 'Authenticator reset. They will set it up again at their next sign-in.');
+        return back()->with('status', 'Authenticator turned off for this account.');
     }
 
     public function revokeTokens(Request $request, User $staff)

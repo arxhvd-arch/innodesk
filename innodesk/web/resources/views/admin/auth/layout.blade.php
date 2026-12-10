@@ -15,7 +15,7 @@
     <img src="/img/logo-dark.svg" alt="InnoDesk">
     <div>
       <h2>Innobrains support team portal</h2>
-      <p>Sessions, customers and staff in one place. Staff accounts are created by an administrator; every sign-in is protected by an authenticator code.</p>
+      <p>Sessions, customers and staff in one place. Staff accounts are created by an administrator. Sign in with your email and password.</p>
     </div>
     <small class="muted">© {{ date('Y') }} Innobrains Technologies</small>
   </div>

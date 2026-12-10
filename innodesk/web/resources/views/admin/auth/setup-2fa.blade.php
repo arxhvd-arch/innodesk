@@ -1,7 +1,7 @@
 @extends('admin.auth.layout', ['title' => 'Set up authenticator'])
 @section('content')
 <h1>Protect your account</h1>
-<p class="sub">Every InnoDesk staff account uses an authenticator code. It takes a minute.</p>
+<p class="sub">Optional: add a 6-digit code from your phone to every sign-in. It takes a minute.</p>
 <ol class="help">
   <li>Install <b>Google Authenticator</b> or <b>Microsoft Authenticator</b> on your phone.</li>
   <li>In the app, tap <b>+</b> and scan this QR code.</li>
@@ -17,4 +17,5 @@
     @error('code')<div class="err">{{ $message }}</div>@enderror</div>
   <button class="btn btn-primary btn-block">Turn on and continue</button>
 </form>
+@unless (config('site.require_2fa'))<p class="help mt"><a href="{{ route('admin.account') }}">Not now, back to my account</a></p>@endunless
 @endsection

@@ -27,6 +27,7 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
     Route::put('password', [SecurityController::class, 'updatePassword'])->name('password.update');
     Route::get('two-factor/setup', [SecurityController::class, 'setup'])->name('2fa.setup');
     Route::post('two-factor/setup', [SecurityController::class, 'confirm'])->name('2fa.confirm');
+    Route::post('two-factor/disable', [SecurityController::class, 'disableTwoFactor'])->name('2fa.disable');
 
     Route::middleware('staff.secure')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');

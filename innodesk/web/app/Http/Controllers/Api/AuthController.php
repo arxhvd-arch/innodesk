@@ -27,18 +27,20 @@ class AuthController extends Controller
 
             return response()->json(['code' => 'invalid_credentials', 'message' => 'Incorrect email or password.'], 401);
         }
-        if ($user->must_change_password || ! $user->hasTwoFactor()) {
+        if ($user->must_change_password || (config('site.require_2fa') && ! $user->hasTwoFactor())) {
             return response()->json(['code' => 'account_setup_required',
-                'message' => 'Sign in to the InnoDesk admin panel first to set your password and authenticator.'], 403);
+                'message' => 'Sign in to the InnoDesk admin panel first to set your own password.'], 403);
         }
-        if (empty($data['code'])) {
-            return response()->json(['code' => 'code_required', 'message' => 'Enter the 6-digit code from your authenticator app.'], 401);
-        }
-        $code = preg_replace('/\D/', '', $data['code']);
-        if (! Cache::add("2fa-used:{$user->id}:{$code}", 1, 120) || ! TwoFactor::verify($user->two_factor_secret, $code)) {
-            AuditLog::record('login.2fa_failed', $user, ['via' => 'app'], $user);
+        if ($user->hasTwoFactor()) {
+            if (empty($data['code'])) {
+                return response()->json(['code' => 'code_required', 'message' => 'Enter the 6-digit code from your authenticator app.'], 401);
+            }
+            $code = preg_replace('/\D/', '', $data['code']);
+            if (! Cache::add("2fa-used:{$user->id}:{$code}", 1, 120) || ! TwoFactor::verify($user->two_factor_secret, $code)) {
+                AuditLog::record('login.2fa_failed', $user, ['via' => 'app'], $user);
 
-            return response()->json(['code' => 'invalid_code', 'message' => 'That code is not valid. Enter the current 6-digit code.'], 401);
+                return response()->json(['code' => 'invalid_code', 'message' => 'That code is not valid. Enter the current 6-digit code.'], 401);
+            }
         }
 
         $expires = now()->addMinutes((int) config('sanctum.expiration', 43200));

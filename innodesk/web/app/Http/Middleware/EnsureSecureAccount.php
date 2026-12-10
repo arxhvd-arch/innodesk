@@ -6,12 +6,12 @@ use Closure;
 use Illuminate\Http\Request;
 
 /**
- * Every staff account must (1) replace its temporary password and (2) set up an authenticator
- * app before using the panel. Until then only the setup pages are reachable.
+ * Every staff account must replace its temporary password before using the panel. An authenticator
+ * app is optional per user, unless config site.require_2fa makes it mandatory.
  */
 class EnsureSecureAccount
 {
-    private const ALLOWED = ['admin.password.edit', 'admin.password.update', 'admin.2fa.setup', 'admin.2fa.confirm', 'admin.logout'];
+    private const ALLOWED = ['admin.password.edit', 'admin.password.update', 'admin.2fa.setup', 'admin.2fa.confirm', 'admin.2fa.disable', 'admin.logout'];
 
     public function handle(Request $request, Closure $next)
     {
@@ -23,7 +23,7 @@ class EnsureSecureAccount
         if ($user->must_change_password) {
             return redirect()->route('admin.password.edit');
         }
-        if (! $user->hasTwoFactor()) {
+        if (config('site.require_2fa') && ! $user->hasTwoFactor()) {
             return redirect()->route('admin.2fa.setup');
         }
 

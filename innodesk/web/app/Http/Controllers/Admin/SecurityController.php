@@ -28,6 +28,16 @@ class SecurityController extends Controller
         return back()->with('status', "Signed out of InnoDesk on $n computer(s).");
     }
 
+    public function disableTwoFactor(Request $request)
+    {
+        abort_if(config('site.require_2fa'), 403, 'The authenticator is required for all accounts.');
+        $request->validate(['current_password' => ['required', 'current_password']]);
+        $request->user()->forceFill(['two_factor_secret' => null, 'two_factor_confirmed_at' => null])->save();
+        AuditLog::record('2fa.disabled', $request->user());
+
+        return back()->with('status', 'Authenticator turned off. You will sign in with your password only.');
+    }
+
     public function editPassword(Request $request)
     {
         return view('admin.auth.password', ['forced' => $request->user()->must_change_password]);
@@ -44,8 +54,9 @@ class SecurityController extends Controller
         $user->forceFill(['password' => $request->input('password'), 'must_change_password' => false])->save();
         AuditLog::record('password.changed', $user);
 
-        return redirect()->route($user->hasTwoFactor() ? 'admin.dashboard' : 'admin.2fa.setup')
-            ->with('status', 'Password changed.');
+        $next = config('site.require_2fa') && ! $user->hasTwoFactor() ? 'admin.2fa.setup' : 'admin.dashboard';
+
+        return redirect()->route($next)->with('status', 'Password changed.');
     }
 
     public function setup(Request $request)

@@ -12,7 +12,7 @@
       @error('role')<div class="err">{{ $message }}</div>@enderror
       <div class="help">Technician: own sessions only. Manager: manages technicians and sees all sessions. Super Admin: everything.</div></div>
   </div>
-  @unless ($member->exists)<div class="alert info">A temporary password is created and shown once. At first sign-in they must choose their own password and set up an authenticator app.</div>@endunless
+  @unless ($member->exists)<div class="alert info">A temporary password is created and shown once. At first sign-in they must choose their own password.</div>@endunless
   <div class="actions"><button class="btn btn-primary">{{ $member->exists ? 'Save' : 'Create account' }}</button><a class="btn btn-outline" href="{{ route('admin.staff.index') }}">Cancel</a></div>
 </form>
 @endsection
