@@ -186,3 +186,28 @@ client, with a round trip of 330–380 ms. Chrome stayed at 0 bytes and the down
   connecting app itself. Someone with a modified client who knows a real technician's device ID
   could show as verified only while that technician is connecting to the same customer. The
   window is at most 5 minutes, and the session must not have ended.
+
+## 2026-12-11: release 1.0.1 (Navy Desktop design, automatic updates)
+
+- **Builds:** GitHub Actions run 48649100530, version 1.0.1. Run 48649079307 is the 1.0.0 build
+  from the same commit, used for update testing.
+- **Website** (`deploy.sh --release ... --version 1.0.1`):
+  - Quick Support exe: SHA-256 `c4a9c1329fbcd20c…`, public, served through
+    download.innobrains.pk (`?v=c4a9c1329fbc`).
+  - Support exe `c97864b935fa2f35…` and MSI `f5b089a827aca091…`: staff only, at Admin → Downloads.
+  - The home page and llms files now report version 1.0.1 from `downloads/latest.json`.
+- **Update channel:**
+  - `https://innodesk.innobrains.pk/updates/innodesk-support.json` (+ `.sig`), version 1.0.1,
+    signed with the InnoDesk update key. The public key is `INNODESK_UPDATE_KEY`; the private key
+    is in the owner's Documents.
+  - Files are in `public/updates/` on the server, owned by `www:www`.
+- **Checked from outside:**
+  - The signature verifies with the compiled-in key.
+  - The MSI and exe sizes and SHA-256 match the signed metadata.
+  - The public download link serves the new file.
+  - Staff downloads redirect anonymous users to login.
+  - MSI ProductVersion is 1.0.1 against 1.0.0, with the same UpgradeCode
+    `{2032062D-0571-53B5-82D8-AD6811F976A3}`.
+- **Not yet observed:** an installed 1.0.0 upgrading itself to 1.0.1. Installing the MSI on the
+  test PC needs the owner's UAC approval. Copies installed before 1.0.0 (without the updater)
+  must be updated once by hand.
