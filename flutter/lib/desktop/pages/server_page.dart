@@ -21,6 +21,8 @@ import '../../common/widgets/chat_page.dart';
 import '../../models/file_model.dart';
 import '../../models/platform_model.dart';
 import '../../models/server_model.dart';
+import '../../innodesk/inno_cm_views.dart';
+import '../../innodesk/inno_live.dart' show innoDeskUi;
 
 /// Set only by this window's own close control, and only once the user has confirmed. Any other
 /// way the window can go - a session logout closing every window, the window manager, a native
@@ -361,6 +363,8 @@ class ConnectionManagerState extends State<ConnectionManager>
 }
 
 Widget buildConnectionCard(Client client) {
+  // InnoDesk: consent-first request panel and session header (innodesk/inno_cm_views.dart).
+  if (innoDeskUi) return _InnoConnectionCard(client: client);
   return Consumer<ServerModel>(
     builder: (context, value, child) => Column(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -383,6 +387,145 @@ Widget buildConnectionCard(Client client) {
       ],
     ).paddingSymmetric(vertical: 4.0, horizontal: 8.0),
   );
+}
+
+// InnoDesk: live wiring for the request and session panels. Unanswered requests are rejected
+// after [_kInnoRequestTimeout] through the same call as the Reject button.
+const _kInnoRequestTimeout = 60;
+
+String _innoAccessType(Client c) => switch (c.type_()) {
+      ClientType.remote => 'Remote control',
+      ClientType.file => 'File transfer',
+      ClientType.camera => 'View camera',
+      ClientType.portForward => 'TCP tunnel',
+      ClientType.terminal => 'Terminal',
+    };
+
+class _InnoConnectionCard extends StatefulWidget {
+  final Client client;
+  const _InnoConnectionCard({required this.client});
+
+  @override
+  State<_InnoConnectionCard> createState() => _InnoConnectionCardState();
+}
+
+class _InnoConnectionCardState extends State<_InnoConnectionCard> {
+  final DateTime _received = DateTime.now();
+  int _left = _kInnoRequestTimeout;
+  Timer? _timer;
+
+  Client get c => widget.client;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (c.authorized || c.disconnected) {
+        t.cancel();
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _left--);
+      if (_left <= 0) {
+        t.cancel();
+        bind.cmCloseConnection(connId: c.id);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  List<InnoPermission> _permissions() {
+    switch (c.type_()) {
+      case ClientType.remote:
+        return [
+          InnoPermission('keyboard', 'mouse', 'Control mouse and keyboard',
+              'Off means view only', c.keyboard),
+          InnoPermission('clipboard', 'clipboard', 'Clipboard',
+              'Copy and paste between computers', c.clipboard),
+          InnoPermission('file', 'folder', 'Transfer files',
+              'Send and receive files', c.file),
+          InnoPermission('audio', 'volume', 'Computer audio',
+              'Let them hear this computer', c.audio),
+        ];
+      case ClientType.camera:
+        return [
+          InnoPermission('audio', 'volume', 'Audio', 'Include audio', c.audio),
+        ];
+      default:
+        return [];
+    }
+  }
+
+  void _toggle(String key, bool v) {
+    bind.cmSwitchPermission(connId: c.id, name: key, enabled: v);
+    setState(() {
+      switch (key) {
+        case 'keyboard':
+          c.keyboard = v;
+        case 'clipboard':
+          c.clipboard = v;
+        case 'file':
+          c.file = v;
+        case 'audio':
+          c.audio = v;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ServerModel>(builder: (context, model, _) {
+      final name = c.name.isEmpty ? 'Unknown' : c.name;
+      if (!c.authorized && !c.disconnected) {
+        return InnoIncomingRequestView(
+          key: ValueKey(c.id),
+          requesterName: name,
+          requesterId: c.peerId,
+          accessType: _innoAccessType(c),
+          receivedAt: MaterialLocalizations.of(context)
+              .formatTimeOfDay(TimeOfDay.fromDateTime(_received)),
+          secondsLeft: _left,
+          permissions: _permissions(),
+          canModifyPermissions: bind.mainGetBuildinOption(
+                  key: kOptionEnablePermChangeInAcceptWindow) !=
+              'N',
+          onToggle: _toggle,
+          canAccept: model.approveMode != 'password',
+          onAccept: () => model.sendLoginResponse(c, true),
+          onReject: () => bind.cmCloseConnection(connId: c.id),
+        );
+      }
+      // Accepted or ended: InnoDesk header, then upstream's permission board and controls
+      // (disconnect, chat, voice call, switch sides). The window stays open and visible.
+      return Column(
+        key: ValueKey(c.id),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InnoSessionHeader(
+            requesterName: name,
+            requesterId: c.peerId,
+            accessType: _innoAccessType(c),
+            ended: c.disconnected,
+          ),
+          if (!c.disconnected &&
+              (c.type_() == ClientType.remote ||
+                  c.type_() == ClientType.camera))
+            _PrivilegeBoard(client: c),
+          Expanded(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: _CmControlPanel(client: c),
+            ),
+          ),
+        ],
+      ).paddingSymmetric(vertical: 4.0, horizontal: 8.0);
+    });
+  }
 }
 
 class _AppIcon extends StatelessWidget {

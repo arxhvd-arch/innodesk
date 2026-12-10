@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/innodesk/inno_assets.dart';
+import 'package:flutter_hbb/innodesk/inno_cm_views.dart';
 import 'package:flutter_hbb/innodesk/inno_theme.dart';
 import 'package:flutter_hbb/innodesk/inno_tokens.dart';
 import 'package:flutter_hbb/innodesk/inno_views.dart';
@@ -166,6 +167,60 @@ void main() {
       );
     });
   }
+
+  for (final dark in [false, true]) {
+    testWidgets('incoming request ${dark ? 'dark' : 'light'}', (tester) async {
+      await _shot(
+        tester,
+        'incoming-request',
+        const Size(380, 580),
+        dark,
+        InnoIncomingRequestView(
+          requesterName: 'Ahmed (Innobrains Support)',
+          requesterId: '736 204 159',
+          accessType: 'Remote control',
+          receivedAt: '2:41 PM',
+          secondsLeft: 47,
+          canModifyPermissions: true,
+          onToggle: (_, __) {},
+          canAccept: true,
+          onAccept: () {},
+          onReject: () {},
+          permissions: const [
+            InnoPermission('keyboard', 'mouse', 'Control mouse and keyboard',
+                'Off means view only', true),
+            InnoPermission('clipboard', 'clipboard', 'Clipboard',
+                'Copy and paste between computers', false),
+            InnoPermission('file', 'folder', 'Transfer files',
+                'Send and receive files', false),
+            InnoPermission('audio', 'volume', 'Computer audio',
+                'Let them hear this computer', false),
+          ],
+        ),
+      );
+    });
+  }
+
+  testWidgets('session header light', (tester) async {
+    await _shot(
+      tester,
+      'session-header',
+      const Size(380, 120),
+      false,
+      const Column(children: [
+        InnoSessionHeader(
+            requesterName: 'Ahmed (Innobrains Support)',
+            requesterId: '736 204 159',
+            accessType: 'Remote control',
+            ended: false),
+        InnoSessionHeader(
+            requesterName: 'Ahmed (Innobrains Support)',
+            requesterId: '736 204 159',
+            accessType: 'Remote control',
+            ended: true),
+      ]),
+    );
+  });
 
   testWidgets('quick support connecting light', (tester) async {
     await _shot(

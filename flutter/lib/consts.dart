@@ -377,8 +377,9 @@ extension StringExtension on String {
   String get nonBreaking => replaceAll(' ', String.fromCharCode($nbsp));
 }
 
-const Size kConnectionManagerWindowSizeClosedChat = Size(300, 490);
-const Size kConnectionManagerWindowSizeOpenChat = Size(700, 490);
+// InnoDesk: wider/taller so the request details and permissions are readable.
+const Size kConnectionManagerWindowSizeClosedChat = Size(380, 580);
+const Size kConnectionManagerWindowSizeOpenChat = Size(780, 580);
 // Tabbar transition duration, now we remove the duration
 const Duration kTabTransitionDuration = Duration.zero;
 const double kEmptyMarginTop = 50;
