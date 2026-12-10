@@ -27,6 +27,9 @@
 use hbb_common::config;
 
 pub const PRODUCT_NAME: &str = "InnoDesk";
+/// InnoDesk product version. The RustDesk core version (`crate::VERSION`) is separate and stays
+/// as upstream sets it, because peers use it to negotiate protocol features.
+pub const INNODESK_VERSION: &str = "1.0.0";
 pub const COMPANY_NAME: &str = "Innobrains Technologies";
 
 const fn env_or(value: Option<&'static str>, default: &'static str) -> &'static str {

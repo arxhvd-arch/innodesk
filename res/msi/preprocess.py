@@ -500,6 +500,11 @@ def init_global_vars(dist_dir, app_name, args):
 def update_license_file(app_name):
     if app_name == "RustDesk":
         return
+    # InnoDesk: innodesk/scripts/prepare_msi.py installs InnoDesk's own licence and notice text.
+    # Never rename the copyright holder in upstream's text or present Purslane Tech's privacy
+    # policy as Innobrains'.
+    if app_name.startswith("InnoDesk"):
+        return
     license_file = Path(sys.argv[0]).parent.joinpath("Package/License.rtf")
     with open(license_file, "r", encoding="utf-8") as f:
         license_content = f.read()
