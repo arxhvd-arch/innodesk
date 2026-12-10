@@ -3066,7 +3066,6 @@ pub fn session_get_common(
     }
 }
 
-#[cfg(target_os = "android")]
 // InnoDesk: set a peer's stored view-only flag before connecting, so the dashboard's
 // "View only" connection mode is applied by the session itself (input is never sent while
 // view_only is set; see LoginConfigHandler in client.rs). The session toolbar can still change it.
@@ -3105,6 +3104,7 @@ pub fn innodesk_info() -> SyncReturn<String> {
     SyncReturn(info.to_string())
 }
 
+#[cfg(target_os = "android")]
 pub mod server_side {
     use hbb_common::{config, log};
     use jni::{
