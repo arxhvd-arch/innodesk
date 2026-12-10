@@ -22,11 +22,12 @@ use hbb_common::{
     anyhow::{anyhow, Context},
     base64::{engine::general_purpose::STANDARD, Engine as _},
     bail,
-    config::{self, keys},
+    config,
     log,
     sodiumoxide::crypto::sign,
     ResultType,
 };
+use base::config::keys;
 use serde_derive::Deserialize;
 use std::{io::Read, path::PathBuf, time::Duration};
 
