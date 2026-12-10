@@ -325,7 +325,15 @@ class _ConnectionPageState extends State<ConnectionPage>
               ({bool isFileTransfer = false}) =>
                   onConnect(isFileTransfer: isFileTransfer)),
         ),
-        peers: PeerTabPage(),
+        peers: InnoLiveRecentPeers(
+          onSelect: (id) => setState(() => _idController.id = id),
+          onConnect: (id) {
+            setState(() => _idController.id = id);
+            innoConnect(context, id, _innoMode,
+                ({bool isFileTransfer = false}) =>
+                    onConnect(isFileTransfer: isFileTransfer));
+          },
+        ),
       );
     }
     final isOutgoingOnly = bind.isOutgoingOnly();

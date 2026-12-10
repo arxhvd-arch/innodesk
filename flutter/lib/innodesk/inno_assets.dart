@@ -45,10 +45,15 @@ class InnoIllustration extends StatelessWidget {
 /// Edition logo (icon + wordmark + edition label), light or dark by theme.
 class InnoLogo extends StatelessWidget {
   final double height;
-  const InnoLogo({super.key, this.height = 36});
+  /// All-white logo for cobalt hero surfaces.
+  final bool onDark;
+  const InnoLogo({super.key, this.height = 36, this.onDark = false});
 
   @override
   Widget build(BuildContext context) {
+    if (onDark) {
+      return SvgPicture.asset('assets/innodesk/logo_white.svg', height: height);
+    }
     final mode = InnoPalette.of(context).dark ? 'dark' : 'light';
     return SvgPicture.asset('assets/innodesk/logo_$mode.svg', height: height);
   }

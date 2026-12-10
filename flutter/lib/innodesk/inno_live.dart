@@ -7,11 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 import '../common.dart';
+import '../common/formatter/id_formatter.dart';
 import '../desktop/pages/connection_page.dart';
 import '../desktop/pages/desktop_setting_page.dart';
 import '../desktop/pages/desktop_tab_page.dart';
+import '../models/peer_model.dart';
 import '../models/server_model.dart';
 import '../models/state_model.dart';
 import '../models/platform_model.dart';
@@ -43,17 +46,24 @@ class InnoInfo {
   static bool get isQuickSupport => _s('edition') == 'quick';
   static bool get serverConfigured => _data['server_configured'] == true;
 
-  /// Non-empty support contacts only: (icon, label, value).
-  static List<(String, String, String)> get contacts => [
-        if (_s('support_phone').isNotEmpty)
-          ('user', 'Phone', _s('support_phone')),
-        if (_s('support_whatsapp').isNotEmpty)
-          ('chat', 'WhatsApp', _s('support_whatsapp')),
-        if (_s('support_email').isNotEmpty)
-          ('chat', 'Email', _s('support_email')),
-        if (_s('support_website').isNotEmpty)
-          ('link', 'Website', _s('support_website')),
-      ];
+  static String get supportPhone => _s('support_phone');
+  static String get supportWhatsApp => _s('support_whatsapp');
+
+  static String _digits(String s) => s.replaceAll(RegExp(r'[^0-9]'), '');
+
+  /// tel: link for the support phone, or null when none is configured.
+  static String? get callUrl {
+    final d = _digits(supportPhone);
+    return d.isEmpty ? null : 'tel:$d';
+  }
+
+  /// WhatsApp link (wa.me needs the international form: Pakistani 03xx... becomes 923xx...).
+  static String? get whatsAppUrl {
+    var d = _digits(supportWhatsApp);
+    if (d.isEmpty) return null;
+    if (d.startsWith('0')) d = '92${d.substring(1)}';
+    return 'https://wa.me/$d';
+  }
 }
 
 /// Polls the core's rendezvous status (as upstream's OnlineStatusWidget does) and maps it to
@@ -212,7 +222,14 @@ class InnoQuickSupportLiveHome extends StatelessWidget {
                   onCopyId: () =>
                       _copy(model.serverId.text.replaceAll(' ', ''), 'ID'),
                   version: InnoInfo.version,
-                  contacts: InnoInfo.contacts,
+                  phone: InnoInfo.supportPhone,
+                  onCall: InnoInfo.callUrl == null
+                      ? null
+                      : () => launchUrlString(InnoInfo.callUrl!),
+                  onWhatsApp: InnoInfo.whatsAppUrl == null
+                      ? null
+                      : () => launchUrlString(InnoInfo.whatsAppUrl!,
+                          mode: LaunchMode.externalApplication),
                   notices: notices,
                   footer: loadPowered(context),
                 ),
@@ -220,6 +237,67 @@ class InnoQuickSupportLiveHome extends StatelessWidget {
             ),
           );
         });
+      }),
+    );
+  }
+}
+
+/// Recent devices from the core (gFFI.recentPeersModel), with live online state.
+class InnoLiveRecentPeers extends StatefulWidget {
+  final ValueChanged<String> onSelect;
+  final ValueChanged<String> onConnect;
+  const InnoLiveRecentPeers(
+      {super.key, required this.onSelect, required this.onConnect});
+
+  @override
+  State<InnoLiveRecentPeers> createState() => _InnoLiveRecentPeersState();
+}
+
+class _InnoLiveRecentPeersState extends State<InnoLiveRecentPeers> {
+  Timer? _onlineTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    bind.mainLoadRecentPeers();
+    // Refresh online state periodically while the dashboard is visible.
+    _onlineTimer = Timer.periodic(const Duration(seconds: 20), (_) => _query());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _query());
+  }
+
+  void _query() {
+    final ids = gFFI.recentPeersModel.peers.map((p) => p.id).toList();
+    if (ids.isNotEmpty) bind.queryOnlines(ids: ids);
+  }
+
+  @override
+  void dispose() {
+    _onlineTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider<Peers>.value(
+      value: gFFI.recentPeersModel,
+      child: Consumer<Peers>(builder: (context, model, _) {
+        final peers = model.peers.take(12).toList();
+        return InnoPeerGrid(
+          tiles: peers.map((Peer peer) {
+            final name = peer.alias.isNotEmpty
+                ? peer.alias
+                : (peer.hostname.isNotEmpty ? peer.hostname : formatID(peer.id));
+            return InnoPeerTile(
+              key: ValueKey(peer.id),
+              name: name,
+              id: formatID(peer.id),
+              platform: peer.platform,
+              online: peer.online,
+              onSelect: () => widget.onSelect(peer.id),
+              onConnect: () => widget.onConnect(peer.id),
+            );
+          }).toList(),
+        );
       }),
     );
   }

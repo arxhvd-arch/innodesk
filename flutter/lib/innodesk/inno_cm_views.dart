@@ -2,11 +2,10 @@
 // customer sees). Pure views; live wiring is in desktop/pages/server_page.dart.
 import 'package:flutter/material.dart';
 
-import 'inno_assets.dart';
 import 'inno_tokens.dart';
 import 'inno_widgets.dart';
 
-/// One permission row: key used with cmSwitchPermission, icon, label, explanation.
+/// One permission: key used with cmSwitchPermission, icon, label, explanation.
 class InnoPermission {
   final String key;
   final String icon;
@@ -16,11 +15,12 @@ class InnoPermission {
   const InnoPermission(this.key, this.icon, this.label, this.detail, this.enabled);
 }
 
-class InnoPermissionList extends StatelessWidget {
+/// Permissions as a grid of toggle tiles.
+class InnoPermissionGrid extends StatelessWidget {
   final List<InnoPermission> permissions;
   final bool canModify;
   final void Function(String key, bool enabled) onToggle;
-  const InnoPermissionList(
+  const InnoPermissionGrid(
       {super.key,
       required this.permissions,
       required this.canModify,
@@ -28,43 +28,20 @@ class InnoPermissionList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = InnoPalette.of(context);
     return Column(
       children: permissions
-          .map((perm) => Container(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                decoration: BoxDecoration(
-                    border: Border(bottom: BorderSide(color: p.border))),
-                child: Row(children: [
-                  InnoIcon(perm.icon,
-                      size: 18, color: perm.enabled ? p.primary : p.muted),
-                  const SizedBox(width: InnoSpace.md),
-                  Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(perm.label,
-                              style: InnoType.label(p.text)
-                                  .copyWith(fontWeight: FontWeight.w500)),
-                          Text(perm.detail, style: InnoType.support(p.muted)),
-                        ]),
-                  ),
-                  Semantics(
-                    label: perm.label,
-                    toggled: perm.enabled,
-                    child: Transform.scale(
-                      scale: 0.8,
-                      child: Switch(
-                        value: perm.enabled,
-                        activeColor: Colors.white,
-                        activeTrackColor: p.primary,
-                        onChanged: canModify
-                            ? (v) => onToggle(perm.key, v)
-                            : null,
-                      ),
-                    ),
-                  ),
-                ]),
+          .map((perm) => Padding(
+                padding: const EdgeInsets.only(bottom: InnoSpace.sm),
+                child: InnoChoiceTile(
+                  icon: perm.icon,
+                  label: perm.label,
+                  detail: perm.detail,
+                  selected: perm.enabled,
+                  enabled: canModify,
+                  checkmark: true,
+                  onCanvas: true,
+                  onTap: () => onToggle(perm.key, !perm.enabled),
+                ),
               ))
           .toList(),
     );
@@ -78,6 +55,7 @@ class InnoIncomingRequestView extends StatelessWidget {
   final String accessType;
   final String receivedAt;
   final int secondsLeft;
+  final int totalSeconds;
   final List<InnoPermission> permissions;
   final bool canModifyPermissions;
   final void Function(String key, bool enabled) onToggle;
@@ -92,6 +70,7 @@ class InnoIncomingRequestView extends StatelessWidget {
     required this.accessType,
     required this.receivedAt,
     required this.secondsLeft,
+    this.totalSeconds = 60,
     required this.permissions,
     required this.canModifyPermissions,
     required this.onToggle,
@@ -105,101 +84,106 @@ class InnoIncomingRequestView extends StatelessWidget {
     final p = InnoPalette.of(context);
     final mm = (secondsLeft ~/ 60).toString();
     final ss = (secondsLeft % 60).toString().padLeft(2, '0');
+    final verb = switch (accessType) {
+      'File transfer' => 'wants to transfer files with this computer',
+      'View camera' => 'wants to view this computer\'s camera',
+      'Terminal' => 'wants to open a terminal on this computer',
+      'TCP tunnel' => 'wants to open a network tunnel to this computer',
+      _ => 'wants to connect to this computer',
+    };
     return Container(
       color: p.background,
       padding: const EdgeInsets.fromLTRB(
-          InnoSpace.lg, InnoSpace.md, InnoSpace.lg, InnoSpace.md),
+          InnoSpace.lg, InnoSpace.lg, InnoSpace.lg, InnoSpace.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(children: [
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                  color: p.primarySurface,
-                  borderRadius: BorderRadius.circular(InnoRadius.card)),
-              child: InnoIcon('monitor', size: 20, color: p.primary),
+          Container(
+            padding: const EdgeInsets.fromLTRB(
+                InnoSpace.lg, InnoSpace.lg, InnoSpace.lg, InnoSpace.md),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(InnoRadius.card),
+              border: p.dark ? Border.all(color: p.hairline) : null,
+              boxShadow: p.softShadow,
             ),
-            const SizedBox(width: InnoSpace.md),
-            Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Remote support request',
-                        style: InnoType.cardTitle(p.text)),
-                    Text('Someone wants to access this computer.',
-                        style: InnoType.support(p.muted)),
-                  ]),
-            ),
-          ]),
-          const SizedBox(height: InnoSpace.md),
-          InnoCard(
-            padding: const EdgeInsets.symmetric(
-                horizontal: InnoSpace.md, vertical: InnoSpace.sm),
             child: Column(children: [
-              InnoKeyValue('Requested by', requesterName),
-              InnoKeyValue('Their device ID', requesterId),
-              InnoKeyValue('Access type', accessType),
-              InnoKeyValue('Received', receivedAt),
-              Padding(
-                padding: const EdgeInsets.only(top: 4, bottom: 2),
-                child: Row(children: [
-                  InnoIcon('warning', size: 15, color: p.warning),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                        'Identity not verified. Accept only if you are expecting Innobrains support.',
-                        style: InnoType.support(p.text)),
-                  ),
-                ]),
+              InnoCountdownAvatar(
+                  name: requesterName,
+                  fraction: secondsLeft / totalSeconds,
+                  size: 48),
+              const SizedBox(height: InnoSpace.sm),
+              Text(requesterName,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: InnoType.cardTitle(p.text).copyWith(fontSize: 16)),
+              Text(verb,
+                  textAlign: TextAlign.center,
+                  style: InnoType.support(p.muted)),
+              const SizedBox(height: InnoSpace.sm),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  InnoChip('Not verified', icon: 'warning', color: p.warning),
+                  InnoChip('ID $requesterId', color: p.muted),
+                  InnoChip(receivedAt, icon: 'clock', color: p.muted),
+                ],
               ),
+              const SizedBox(height: InnoSpace.sm),
+              Text('Accept only if you are expecting Innobrains support.',
+                  textAlign: TextAlign.center,
+                  style: InnoType.support(p.warning)
+                      .copyWith(fontWeight: FontWeight.w600)),
             ]),
           ),
           const SizedBox(height: InnoSpace.md),
-          Text('PERMISSIONS', style: InnoType.overline(p.muted)),
-          const SizedBox(height: InnoSpace.xs),
+          Row(children: [
+            Text('ALLOW', style: InnoType.overline(p.muted)),
+            const Spacer(),
+            Text('Screen view is always included',
+                style: InnoType.support(p.subtle).copyWith(fontSize: 11)),
+          ]),
+          const SizedBox(height: InnoSpace.sm),
           Expanded(
             child: SingleChildScrollView(
-              child: InnoPermissionList(
+              child: InnoPermissionGrid(
                   permissions: permissions,
                   canModify: canModifyPermissions,
                   onToggle: onToggle),
             ),
           ),
-          const SizedBox(height: InnoSpace.sm),
-          Text('This request expires in $mm:$ss if you do nothing.',
-              textAlign: TextAlign.center,
-              style: InnoType.support(p.muted)
-                  .copyWith(fontFeatures: InnoType.tabular)),
-          const SizedBox(height: InnoSpace.sm),
+          const SizedBox(height: InnoSpace.xs),
           Row(children: [
             Expanded(
-              child: SizedBox(
-                height: 38,
-                child: OutlinedButton(
-                    onPressed: onReject, child: const Text('Reject')),
-              ),
+              child: InnoSoftButton(
+                  label: 'Decline',
+                  color: p.error,
+                  height: 44,
+                  onPressed: onReject),
             ),
             if (canAccept) ...[
               const SizedBox(width: InnoSpace.sm),
               Expanded(
-                child: SizedBox(
-                  height: 38,
-                  child: ElevatedButton(
-                      onPressed: onAccept, child: const Text('Accept')),
-                ),
+                child: InnoPrimaryButton(
+                    label: 'Accept', icon: 'check', onPressed: onAccept),
               ),
             ],
           ]),
+          const SizedBox(height: InnoSpace.sm),
+          Text('Declines automatically in $mm:$ss',
+              textAlign: TextAlign.center,
+              style: InnoType.support(p.subtle)
+                  .copyWith(fontSize: 11, fontFeatures: InnoType.tabular)),
         ],
       ),
     );
   }
 }
 
-/// Header for an accepted (or ended) session in the customer's window.
+/// Banner for an accepted (or ended) session in the customer's window.
 class InnoSessionHeader extends StatelessWidget {
   final String requesterName;
   final String requesterId;
@@ -220,19 +204,26 @@ class InnoSessionHeader extends StatelessWidget {
     final p = InnoPalette.of(context);
     final c = ended ? p.muted : p.success;
     return Container(
+      margin: const EdgeInsets.only(bottom: InnoSpace.sm),
       padding: const EdgeInsets.all(InnoSpace.md),
       decoration: BoxDecoration(
-        color: p.surface,
-        border: Border(bottom: BorderSide(color: p.border)),
+        color: c.withOpacity(p.dark ? 0.16 : 0.08),
+        borderRadius: BorderRadius.circular(InnoRadius.card - 4),
       ),
       child: Row(children: [
-        InnoStatusDot(c, size: 10),
-        const SizedBox(width: InnoSpace.sm),
+        InnoAvatar(requesterName, size: 36),
+        const SizedBox(width: InnoSpace.md),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(ended ? 'Session ended' : 'Remote session active',
-                style: InnoType.labelStrong(p.text)),
-            Text('$requesterName  ·  $requesterId  ·  $accessType',
+            Row(children: [
+              InnoStatusDot(c, size: 8, halo: !ended),
+              const SizedBox(width: 6),
+              Text(ended ? 'Session ended' : 'Session active',
+                  style: InnoType.labelStrong(p.text)),
+            ]),
+            const SizedBox(height: 2),
+            Text('$requesterName  ·  $accessType',
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: InnoType.support(p.muted)),
           ]),

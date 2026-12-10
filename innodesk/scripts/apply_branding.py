@@ -47,6 +47,8 @@ def edition_copies(edition: str):
         (f"01_Logos/editions/{logo}_light.svg", "flutter/assets/innodesk/logo_light.svg"),
         (f"01_Logos/editions/{logo}_dark.svg", "flutter/assets/innodesk/logo_dark.svg"),
         (master, "flutter/assets/innodesk/app_icon.svg"),
+        # All-white logo for the cobalt hero surfaces
+        ("01_Logos/horizontal_mono_white.svg", "flutter/assets/innodesk/logo_white.svg"),
     ]
 
 

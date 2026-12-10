@@ -9,7 +9,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_hbb/innodesk/inno_assets.dart';
 import 'package:flutter_hbb/innodesk/inno_cm_views.dart';
 import 'package:flutter_hbb/innodesk/inno_theme.dart';
 import 'package:flutter_hbb/innodesk/inno_tokens.dart';
@@ -38,6 +37,8 @@ Future<void> _shot(WidgetTester tester, String name, Size size, bool dark,
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   final key = GlobalKey();
+  // flutter_test draws shadows flat by default; render them as the app does (restored below).
+  debugDisableShadows = false;
   await tester.pumpWidget(MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: _theme(dark),
@@ -53,46 +54,31 @@ Future<void> _shot(WidgetTester tester, String name, Size size, bool dark,
   await tester.pump();
   await expectLater(find.byKey(key),
       matchesGoldenFile('goldens/innodesk/$name-${dark ? 'dark' : 'light'}.png'));
+  debugDisableShadows = true;
 }
 
-/// Sample rows standing in for upstream's peer list, which needs the native core.
+/// Sample tiles (the app fills these from the core's recent peers).
 class _SamplePeers extends StatelessWidget {
   const _SamplePeers();
   @override
   Widget build(BuildContext context) {
-    final p = InnoPalette.of(context);
     const rows = [
-      ('Al-Noor Pharmacy - Counter 1', '418 552 903', 'MediPOS', true),
-      ('Green Valley Agro Store', '207 113 648', 'AgroPOS', false),
-      ('City Books, Mall Road', '951 330 274', 'BooksPOS', false),
+      ('Al-Noor Pharmacy', '418 552 903', 'Windows', true),
+      ('Green Valley Agro Store', '207 113 648', 'Windows', true),
+      ('City Books, Mall Road', '951 330 274', 'Windows', false),
+      ('Bright Future School', '663 018 427', 'Windows', false),
+      ('MartPOS - Branch 2', '372 940 115', 'Windows', true),
+      ('Al-Shifa Clinic', '584 207 339', 'Windows', false),
     ];
-    return Column(
-      children: rows
-          .map((r) => Container(
-                height: 48,
-                margin: const EdgeInsets.only(bottom: 6, right: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: p.border),
-                  borderRadius: BorderRadius.circular(InnoRadius.control),
-                ),
-                child: Row(children: [
-                  InnoIcon('monitor', size: 18, color: p.primary),
-                  const SizedBox(width: 12),
-                  Expanded(
-                      child: Text(r.$1,
-                          style: InnoType.label(p.text)
-                              .copyWith(fontWeight: FontWeight.w500))),
-                  SizedBox(
-                      width: 120,
-                      child: Text(r.$2,
-                          style: InnoType.label(p.muted)
-                              .copyWith(fontFeatures: InnoType.tabular))),
-                  SizedBox(
-                      width: 90,
-                      child: Text(r.$3, style: InnoType.support(p.muted))),
-                  InnoStatusDot(r.$4 ? p.success : p.border),
-                ]),
+    return InnoPeerGrid(
+      tiles: rows
+          .map((r) => InnoPeerTile(
+                name: r.$1,
+                id: r.$2,
+                platform: r.$3,
+                online: r.$4,
+                onSelect: () {},
+                onConnect: () {},
               ))
           .toList(),
     );
@@ -106,7 +92,7 @@ class _SampleIdField extends StatelessWidget {
         controller: TextEditingController(text: '418 552 903'),
         style: InnoType.deviceId(InnoPalette.of(context).text, size: 20),
         decoration: const InputDecoration(
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12)),
+            contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 12)),
       );
 }
 
@@ -119,7 +105,7 @@ void main() {
       await _shot(
         tester,
         'support-home',
-        const Size(1000, 640),
+        const Size(1000, 660),
         dark,
         InnoSupportShell(
           selected: InnoNavTarget.home,
@@ -149,7 +135,7 @@ void main() {
       await _shot(
         tester,
         'quick-support',
-        const Size(360, 600),
+        const Size(380, 640),
         dark,
         Align(
           alignment: Alignment.topCenter,
@@ -159,10 +145,9 @@ void main() {
             onCopyId: () {},
             version: '1.0.0',
             // Innobrains' official support number (INNODESK_SUPPORT_* repository variables).
-            contacts: const [
-              ('user', 'Phone', '0312 6525394'),
-              ('chat', 'WhatsApp', '0312 6525394'),
-            ],
+            phone: '0312 6525394',
+            onCall: () {},
+            onWhatsApp: () {},
           ),
         ),
       );
@@ -206,7 +191,7 @@ void main() {
     await _shot(
       tester,
       'session-header',
-      const Size(380, 120),
+      const Size(380, 150),
       false,
       const Column(children: [
         InnoSessionHeader(
@@ -227,7 +212,7 @@ void main() {
     await _shot(
       tester,
       'quick-support-connecting',
-      const Size(360, 600),
+      const Size(380, 640),
       false,
       Align(
         alignment: Alignment.topCenter,
