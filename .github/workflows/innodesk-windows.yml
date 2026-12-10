@@ -39,6 +39,7 @@ env:
   SCITER_RUST_VERSION: "1.75" # https://github.com/rustdesk/rustdesk/discussions/7503
   LLVM_VERSION: "15.0.6"
   FLUTTER_VERSION: "3.24.5"
+  FLUTTER_SHA256: "B8A7485ACD3C6FB23A76B7AC09F89E8D93D62FBFF7147C6F5F8C5686D949EEAC"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
   VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
   VERSION: "1.5.5"           # RustDesk core version (protocol); do not change
@@ -111,13 +112,28 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      # Direct install instead of subosito/flutter-action: its setup.sh needs `unzip`, which some
+      # windows-2022 images lack (it then "succeeds" without Flutter). The SDK zip is pinned by
+      # the SHA-256 from Flutter's official release manifest.
       - name: Install flutter
         id: flutter
-        uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
-        with:
-          channel: "stable"
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          architecture: x64
+        shell: pwsh
+        run: |
+          $dir = "C:/hostedtoolcache/windows/flutter/stable-${{ env.FLUTTER_VERSION }}-x64"
+          if (-not (Test-Path "$dir/bin/flutter.bat")) {
+            $zip = Join-Path $env:RUNNER_TEMP 'flutter.zip'
+            Invoke-WebRequest -Uri "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_${{ env.FLUTTER_VERSION }}-stable.zip" -OutFile $zip
+            $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+            if ($hash -ne '${{ env.FLUTTER_SHA256 }}') { throw "Flutter SDK SHA-256 mismatch: $hash" }
+            $tmp = Join-Path $env:RUNNER_TEMP 'flutter-x'
+            7z x $zip "-o$tmp" -y | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw '7z failed' }
+            New-Item -ItemType Directory -Force (Split-Path $dir) | Out-Null
+            Move-Item (Join-Path $tmp 'flutter') $dir
+          }
+          git config --global --add safe.directory '*'
+          Add-Content -Path $env:GITHUB_PATH -Value "$dir/bin"
+          Add-Content -Path $env:GITHUB_ENV -Value "FLUTTER_ROOT=$dir"
 
       # https://github.com/flutter/flutter/issues/155685
       - name: Replace engine with rustdesk custom flutter engine
