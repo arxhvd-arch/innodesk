@@ -1,0 +1,4 @@
+# Server identity and database. Never commit: data/id_ed25519 is the server's PRIVATE key.
+data/
+backups/
+.env

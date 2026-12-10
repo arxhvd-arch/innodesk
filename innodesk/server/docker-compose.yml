@@ -1,0 +1,51 @@
+# InnoDesk private server: RustDesk Server OSS (hbbs + hbbr), unmodified.
+#
+# Host networking is used so hbbs sees each client's real public address (needed for NAT
+# traversal and direct connections). It also means the host firewall (UFW) controls exactly which
+# ports are reachable. Docker's published-port rules would otherwise bypass UFW. Ports:
+#   TCP 21115  hbbs  NAT type test
+#   TCP 21116  hbbs  ID registration / rendezvous
+#   UDP 21116  hbbs  ID registration / hole punching
+#   TCP 21117  hbbr  relay
+#   TCP 21118  hbbs  WebSocket (web client): keep CLOSED in the firewall
+#   TCP 21119  hbbr  WebSocket (web client): keep CLOSED in the firewall
+#
+# `-k _` makes both services reject clients that do not present this server's public key, so
+# only InnoDesk builds configured for this server can register or relay.
+#
+# The image is pinned by tag AND digest. To upgrade, see innodesk/docs/SERVER_DEPLOYMENT.md.
+
+name: innodesk-server
+
+services:
+  hbbs:
+    container_name: innodesk-hbbs
+    image: ${RUSTDESK_SERVER_IMAGE:?set RUSTDESK_SERVER_IMAGE in .env}
+    command: hbbs -r ${INNODESK_RELAY_HOST:?set INNODESK_RELAY_HOST in .env}:21117 -k _
+    network_mode: host
+    working_dir: /root
+    volumes:
+      - ./data:/root
+    depends_on:
+      - hbbr
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  hbbr:
+    container_name: innodesk-hbbr
+    image: ${RUSTDESK_SERVER_IMAGE:?set RUSTDESK_SERVER_IMAGE in .env}
+    command: hbbr -k _
+    network_mode: host
+    working_dir: /root
+    volumes:
+      - ./data:/root
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
