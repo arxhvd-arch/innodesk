@@ -14,7 +14,14 @@ return [
     'phone_display' => '0312 6525394',
     'phone_e164' => '+923126525394',
     'whatsapp' => 'https://wa.me/923126525394',
-    'version' => '1.0.0',
+    // Current Quick Support release (written by tools/release_manifest.py). Read when the config is
+    // cached, which deploy.sh does after placing a release.
+    'version' => (static function () {
+        $f = dirname(__DIR__).'/public/downloads/latest.json';
+        $v = is_file($f) ? (json_decode((string) file_get_contents($f), true)['version'] ?? null) : null;
+
+        return is_string($v) && preg_match('/^\d+\.\d+\.\d+$/', $v) ? $v : '1.0.0';
+    })(),
     // Authenticator (TOTP) for staff sign-in: optional per user unless this is true.
     'require_2fa' => (bool) env('INNODESK_REQUIRE_2FA', false),
     // Staff downloads: let nginx send the file (internal location /_innodesk_releases/).

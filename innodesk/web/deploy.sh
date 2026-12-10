@@ -13,9 +13,11 @@
 set -euo pipefail
 HOST=agropos
 RELEASE=""
+VERSION="1.0.0"
 while [ $# -gt 0 ]; do
   case "$1" in
     --release) RELEASE="$2"; shift 2 ;;
+    --version) VERSION="$2"; shift 2 ;;
     --host) HOST="$2"; shift 2 ;;
     *) echo "unknown argument $1"; exit 1 ;;
   esac
@@ -37,7 +39,7 @@ tar -C "$HERE" --exclude=./vendor --exclude=./node_modules --exclude=./.env --ex
 
 # 2. Installers + manifests
 if [ -n "$RELEASE" ]; then
-  python "$HERE/tools/release_manifest.py" --release "$RELEASE" --out "$STAGE/rel"
+  python "$HERE/tools/release_manifest.py" --release "$RELEASE" --out "$STAGE/rel" --version "$VERSION"
   tar -C "$STAGE/rel" -czf "$STAGE/release.tgz" .
 fi
 
