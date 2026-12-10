@@ -148,6 +148,7 @@ void main() {
             phone: '0312 6525394',
             onCall: () {},
             onWhatsApp: () {},
+            onQuit: () {},
           ),
         ),
       );

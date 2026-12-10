@@ -420,6 +420,7 @@ class InnoQuickSupportView extends StatelessWidget {
   final String? phone;
   final VoidCallback? onCall;
   final VoidCallback? onWhatsApp;
+  final VoidCallback? onQuit;
   final Widget? footer;
   final Widget? notices;
 
@@ -432,6 +433,7 @@ class InnoQuickSupportView extends StatelessWidget {
     this.phone,
     this.onCall,
     this.onWhatsApp,
+    this.onQuit,
     this.footer,
     this.notices,
   });
@@ -543,9 +545,20 @@ class InnoQuickSupportView extends StatelessWidget {
                 ],
                 const SizedBox(height: InnoSpace.lg),
                 Row(children: [
-                  Text('InnoDesk $version', style: InnoType.support(p.subtle)),
+                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('InnoDesk $version', style: InnoType.support(p.subtle)),
+                    if (footer != null) footer!,
+                  ]),
                   const Spacer(),
-                  if (footer != null) footer!,
+                  if (onQuit != null)
+                    Tooltip(
+                      message: 'Closes InnoDesk. This computer stops accepting support requests.',
+                      child: InnoSoftButton(
+                          label: 'Close InnoDesk',
+                          icon: 'close',
+                          height: 34,
+                          onPressed: onQuit),
+                    ),
                 ]),
                 const SizedBox(height: InnoSpace.lg),
               ],

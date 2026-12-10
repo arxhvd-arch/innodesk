@@ -2,6 +2,7 @@
 // file from small, marked hooks (see innodesk/docs/UPSTREAM_CHANGES.md).
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -230,6 +231,11 @@ class InnoQuickSupportLiveHome extends StatelessWidget {
                       ? null
                       : () => launchUrlString(InnoInfo.whatsAppUrl!,
                           mode: LaunchMode.externalApplication),
+                  onQuit: () {
+                    SystemNavigator.pop();
+                    // https://github.com/flutter/flutter/issues/66631
+                    if (Platform.isWindows) exit(0);
+                  },
                   notices: notices,
                   footer: loadPowered(context),
                 ),

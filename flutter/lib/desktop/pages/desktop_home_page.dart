@@ -589,6 +589,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         );
       }
     }
+    // InnoDesk: Quick Support shows its own "Close InnoDesk" action (inno_views.dart).
+    if (innoDeskUi && bind.isIncomingOnly()) return Container();
     if (bind.isIncomingOnly()) {
       final quitButtonText =
           bind.mainGetBuildinOption(key: kOptionQuitButtonText).trim();
