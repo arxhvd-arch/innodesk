@@ -11,8 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/innodesk/inno_account_views.dart';
 import 'package:flutter_hbb/innodesk/inno_cm_views.dart';
+import 'package:flutter_hbb/innodesk/inno_motion.dart';
 import 'package:flutter_hbb/innodesk/inno_theme.dart';
-import 'package:flutter_hbb/innodesk/inno_tokens.dart';
 import 'package:flutter_hbb/innodesk/inno_views.dart';
 import 'package:flutter_hbb/innodesk/inno_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,12 +27,20 @@ Future<void> _loadFonts() async {
     }
   }
   await loader.load();
-  // Phosphor icon fonts (package assets).
-  for (final style in ['Duotone', 'Bold']) {
-    final f = FontLoader('packages/phosphor_flutter/Phosphor$style');
-    f.addFont(rootBundle.load('packages/phosphor_flutter/lib/fonts/Phosphor-$style.ttf'));
+  // InnoDesk type (bundled app fonts).
+  for (final (family, weights) in [
+    ('Inter', [400, 500, 600, 700]),
+  ]) {
+    final f = FontLoader(family);
+    for (final w in weights) {
+      f.addFont(rootBundle.load('assets/innodesk/fonts/$family-$w.ttf'));
+    }
     await f.load();
   }
+  // Lucide icon font (package asset).
+  final lucide = FontLoader('packages/lucide_icons_flutter/Lucide');
+  lucide.addFont(rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'));
+  await lucide.load();
 }
 
 ThemeData _theme(bool dark) => dark
@@ -97,15 +105,17 @@ class _SampleIdField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextField(
         controller: TextEditingController(text: '418 552 903'),
-        style: InnoType.deviceId(InnoPalette.of(context).text, size: 20),
+        style: innoIdFieldStyle(context),
         decoration: const InputDecoration(
-            contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 12)),
+            contentPadding: EdgeInsets.symmetric(horizontal: 2, vertical: 9)),
       );
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(_loadFonts);
+  // Freeze endless animations (aurora, pulses) so previews are stable.
+  InnoMotion.ambient = false;
 
   for (final dark in [false, true]) {
     testWidgets('support home ${dark ? 'dark' : 'light'}', (tester) async {
@@ -215,7 +225,7 @@ void main() {
       await _shot(
         tester,
         'sign-in',
-        const Size(480, 420),
+        const Size(460, 520),
         dark,
         Center(
           child: InnoSignInPanel(
@@ -263,7 +273,7 @@ void main() {
     await _shot(
       tester,
       'session-header',
-      const Size(380, 150),
+      const Size(380, 172),
       false,
       const Column(children: [
         InnoSessionHeader(

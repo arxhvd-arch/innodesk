@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 
 import 'inno_tokens.dart';
 
-ThemeData innoApplyLight(ThemeData base) => _apply(base, const InnoPalette(false));
-ThemeData innoApplyDark(ThemeData base) => _apply(base, const InnoPalette(true));
+ThemeData innoApplyLight(ThemeData base) =>
+    _apply(base, const InnoPalette(false));
+ThemeData innoApplyDark(ThemeData base) =>
+    _apply(base, const InnoPalette(true));
 
 ThemeData _apply(ThemeData base, InnoPalette p) {
   final controlShape = RoundedRectangleBorder(
@@ -34,6 +36,7 @@ ThemeData _apply(ThemeData base, InnoPalette p) {
     hintColor: p.muted,
     textTheme: base.textTheme.apply(
       fontFamily: InnoType.family,
+      fontFamilyFallback: InnoType.fallback,
       bodyColor: p.text,
       displayColor: p.text,
     ),
@@ -71,8 +74,10 @@ ThemeData _apply(ThemeData base, InnoPalette p) {
         foregroundColor: const MaterialStatePropertyAll(Colors.white),
         elevation: const MaterialStatePropertyAll(0),
         shape: MaterialStatePropertyAll(controlShape),
-        textStyle: const MaterialStatePropertyAll(
-            TextStyle(fontFamily: InnoType.family, fontWeight: FontWeight.w600, fontSize: 13)),
+        textStyle: const MaterialStatePropertyAll(TextStyle(
+            fontFamily: InnoType.family,
+            fontWeight: FontWeight.w600,
+            fontSize: 13)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -81,11 +86,15 @@ ThemeData _apply(ThemeData base, InnoPalette p) {
         foregroundColor: p.text,
         side: BorderSide(color: p.border),
         shape: controlShape,
-        textStyle: const TextStyle(fontFamily: InnoType.family, fontWeight: FontWeight.w600, fontSize: 13),
+        textStyle: const TextStyle(
+            fontFamily: InnoType.family,
+            fontWeight: FontWeight.w600,
+            fontSize: 13),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: p.primary, shape: controlShape),
+      style:
+          TextButton.styleFrom(foregroundColor: p.primary, shape: controlShape),
     ),
     popupMenuTheme: base.popupMenuTheme.copyWith(
       color: p.surface,

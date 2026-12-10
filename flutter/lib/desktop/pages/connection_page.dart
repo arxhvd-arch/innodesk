@@ -473,11 +473,13 @@ class _ConnectionPageState extends State<ConnectionPage>
                           enableSuggestions: false,
                           keyboardType: TextInputType.visiblePassword,
                           focusNode: fieldFocusNode,
-                          style: const TextStyle(
-                            fontFamily: 'WorkSans',
-                            fontSize: 22,
-                            height: 1.4,
-                          ),
+                          style: innoDeskUi
+                              ? innoIdFieldStyle(context) // InnoDesk
+                              : const TextStyle(
+                                  fontFamily: 'WorkSans',
+                                  fontSize: 22,
+                                  height: 1.4,
+                                ),
                           maxLines: 1,
                           cursorColor:
                               Theme.of(context).textTheme.titleLarge?.color,
@@ -487,8 +489,11 @@ class _ConnectionPageState extends State<ConnectionPage>
                               hintText: _idInputFocused.value
                                   ? null
                                   : translate('Enter Remote ID'),
-                              contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 13)),
+                              contentPadding: innoDeskUi
+                                  ? const EdgeInsets.symmetric(
+                                      horizontal: 2, vertical: 9) // InnoDesk
+                                  : const EdgeInsets.symmetric(
+                                      horizontal: 15, vertical: 13)),
                           controller: fieldTextEditingController,
                           inputFormatters: [IDTextInputFormatter()],
                           onChanged: (v) {

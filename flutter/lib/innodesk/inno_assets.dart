@@ -2,53 +2,56 @@
 // innodesk/scripts/apply_branding.py).
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'inno_tokens.dart';
 
-/// Icon set: Phosphor (MIT, phosphor_flutter) in the duotone weight - a solid tint behind a
-/// 1.5 px outline - which reads richer than plain outlines at small sizes. Names are InnoDesk's own;
-/// a name without a mapping falls back to the brand kit's outline SVG (04_UI_Icons).
+/// Icon set: Lucide (ISC, lucide_icons_flutter) - the outline family used across Innobrains
+/// apps (AgroPOS). Names are InnoDesk's own; a name without a mapping falls back to the brand
+/// kit's outline SVG (04_UI_Icons).
 const Map<String, IconData> kInnoIcons = {
-  'home': PhosphorIconsDuotone.house,
-  'settings': PhosphorIconsDuotone.gearSix,
-  'info': PhosphorIconsDuotone.info,
-  'copy': PhosphorIconsDuotone.copy,
-  'shield': PhosphorIconsDuotone.shieldCheck,
-  'shield-warning': PhosphorIconsDuotone.shieldWarning,
-  'verified': PhosphorIconsDuotone.sealCheck,
-  'monitor': PhosphorIconsDuotone.monitor,
-  'desktop': PhosphorIconsDuotone.desktop,
-  'lock': PhosphorIconsDuotone.lockSimple,
-  'key': PhosphorIconsDuotone.key,
-  'arrow-right': PhosphorIconsBold.arrowRight,
-  'mouse': PhosphorIconsDuotone.cursorClick,
-  'eye': PhosphorIconsDuotone.eye,
-  'folder': PhosphorIconsDuotone.folderOpen,
-  'file': PhosphorIconsDuotone.folderOpen,
-  'user': PhosphorIconsDuotone.user,
-  'staff': PhosphorIconsDuotone.identificationBadge,
-  'phone': PhosphorIconsDuotone.phone,
-  'whatsapp': PhosphorIconsDuotone.whatsappLogo,
-  'chat': PhosphorIconsDuotone.chatCircleDots,
-  'close': PhosphorIconsBold.x,
-  'power': PhosphorIconsDuotone.power,
-  'check': PhosphorIconsBold.check,
-  'warning': PhosphorIconsDuotone.warning,
-  'clock': PhosphorIconsDuotone.clock,
-  'refresh': PhosphorIconsDuotone.arrowsClockwise,
-  'clipboard': PhosphorIconsDuotone.clipboardText,
-  'volume': PhosphorIconsDuotone.speakerHigh,
-  'audio': PhosphorIconsDuotone.speakerHigh,
-  'keyboard': PhosphorIconsDuotone.keyboard,
-  'sign-in': PhosphorIconsDuotone.signIn,
-  'sign-out': PhosphorIconsDuotone.signOut,
-  'email': PhosphorIconsDuotone.envelopeSimple,
-  'headset': PhosphorIconsDuotone.headset,
-  'network': PhosphorIconsDuotone.globeHemisphereEast,
-  'devices': PhosphorIconsDuotone.devices,
-  'history': PhosphorIconsDuotone.clockCounterClockwise,
-  'spinner': PhosphorIconsBold.circleNotch,
+  'home': LucideIcons.house,
+  'settings': LucideIcons.settings,
+  'info': LucideIcons.info,
+  'copy': LucideIcons.copy,
+  'shield': LucideIcons.shieldCheck,
+  'shield-warning': LucideIcons.shieldAlert,
+  'verified': LucideIcons.badgeCheck,
+  'monitor': LucideIcons.monitor,
+  'desktop': LucideIcons.monitor,
+  'lock': LucideIcons.lock,
+  'key': LucideIcons.keyRound,
+  'arrow-right': LucideIcons.arrowRight,
+  'mouse': LucideIcons.mousePointerClick,
+  'eye': LucideIcons.eye,
+  'folder': LucideIcons.folderOpen,
+  'file': LucideIcons.folderOpen,
+  'user': LucideIcons.user,
+  'staff': LucideIcons.idCard,
+  'phone': LucideIcons.phone,
+  'whatsapp': LucideIcons.messageCircle,
+  'chat': LucideIcons.messageCircle,
+  'close': LucideIcons.x,
+  'power': LucideIcons.power,
+  'check': LucideIcons.check,
+  'check-circle': LucideIcons.circleCheck,
+  'warning': LucideIcons.triangleAlert,
+  'clock': LucideIcons.clock,
+  'refresh': LucideIcons.refreshCw,
+  'clipboard': LucideIcons.clipboard,
+  'volume': LucideIcons.volume2,
+  'audio': LucideIcons.volume2,
+  'keyboard': LucideIcons.keyboard,
+  'sign-in': LucideIcons.logIn,
+  'sign-out': LucideIcons.logOut,
+  'email': LucideIcons.mail,
+  'headset': LucideIcons.headset,
+  'network': LucideIcons.globe,
+  'devices': LucideIcons.monitorSmartphone,
+  'history': LucideIcons.history,
+  'spinner': LucideIcons.loaderCircle,
+  'user-check': LucideIcons.userCheck,
+  'server': LucideIcons.server,
 };
 
 class InnoIcon extends StatelessWidget {
@@ -62,8 +65,7 @@ class InnoIcon extends StatelessWidget {
     final c = color ?? InnoPalette.of(context).text;
     final icon = kInnoIcons[name];
     if (icon != null) {
-      return PhosphorIcon(icon,
-          size: size + 1, color: c, duotoneSecondaryOpacity: 0.24);
+      return Icon(icon, size: size, color: c);
     }
     return SvgPicture.asset(
       'assets/innodesk/icons/light/$name.svg',

@@ -65,21 +65,12 @@ def main():
         raise SystemExit("unreplaced placeholder in License.rtf")
     (ROOT / "res/msi/Package/License.rtf").write_text(text, encoding="utf-8")
 
-    # InnoDesk installer art (innodesk/installer/art, built by make_installer_art.py) instead of
-    # WiX's stock bitmaps: 493x312 dialog (welcome/finish pages) and 493x58 banner (inner pages).
+    # InnoDesk installer art (innodesk/installer/art) instead of WiX's stock bitmaps. Upstream's
+    # preprocess.py adds a WixVariable for each WixUI*.bmp it finds in Package/Resources.
     res = ROOT / "res/msi/Package/Resources"
-    for name in ("dialog", "banner"):
-        shutil.copyfile(ROOT / f"innodesk/installer/art/{name}.bmp", res / f"innodesk_{name}.bmp")
-    wxs = ROOT / "res/msi/Package/Package.wxs"
-    w = wxs.read_text(encoding="utf-8")
-    anchor = '<WixVariable Id="WixUILicenseRtf" Value="License.rtf" />'
-    if anchor not in w:
-        raise SystemExit("Package.wxs: license WixVariable not found")
-    if "WixUIDialogBmp" not in w:
-        w = w.replace(anchor, anchor
-                      + '\n\t\t<WixVariable Id="WixUIDialogBmp" Value="Resources\\innodesk_dialog.bmp" />'
-                      + '\n\t\t<WixVariable Id="WixUIBannerBmp" Value="Resources\\innodesk_banner.bmp" />')
-        wxs.write_text(w, encoding="utf-8")
+    res.mkdir(parents=True, exist_ok=True)  # not in git
+    for src, var in (("dialog", "WixUIDialogBmp"), ("banner", "WixUIBannerBmp")):
+        shutil.copyfile(ROOT / f"innodesk/installer/art/{src}.bmp", res / f"{var}.bmp")
 
     url = os.environ.get("INNODESK_WEBSITE_URL") or ""
     arp = {"Contact": {"msi": "ARPCONTACT", "v": "Innobrains Technologies"}}

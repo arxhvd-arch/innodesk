@@ -21,6 +21,7 @@ import '../models/state_model.dart';
 import '../models/platform_model.dart';
 import 'inno_account.dart';
 import 'inno_account_views.dart';
+import 'inno_tokens.dart';
 import 'inno_views.dart';
 import 'inno_widgets.dart';
 
@@ -314,13 +315,94 @@ class InnoQuickSupportLiveHome extends StatelessWidget {
                     if (Platform.isWindows) exit(0);
                   },
                   notices: notices,
-                  footer: loadPowered(context),
+                  footer: const InnoLicenceLink(),
                 ),
               ],
             ),
           );
         });
       }),
+    );
+  }
+}
+
+/// Footer link with the licence notice. InnoDesk is a modified RustDesk (AGPL-3.0): the notice
+/// and the way to get the source stay one click away instead of a "Powered by" credit.
+class InnoLicenceLink extends StatelessWidget {
+  const InnoLicenceLink({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = InnoPalette.of(context);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => _show(context),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text('Open-source licences',
+              style: InnoType.support(p.subtle).copyWith(
+                  fontSize: 11, decoration: TextDecoration.underline)),
+        ),
+      ),
+    );
+  }
+
+  void _show(BuildContext context) {
+    final base = InnoInfo.portalUrl.replaceAll(RegExp(r'/+$'), '');
+    showDialog(
+      context: context,
+      barrierColor: const Color(0x6614213D),
+      builder: (ctx) {
+        final p = InnoPalette.of(ctx);
+        return Center(
+          child: Material(
+            type: MaterialType.transparency,
+            child: Container(
+              width: 340,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: p.surface,
+                borderRadius: BorderRadius.circular(InnoRadius.dialog),
+                border: Border.all(color: p.border),
+                boxShadow: p.liftShadow,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Open-source licences',
+                      style: InnoType.cardTitle(p.text)),
+                  const SizedBox(height: 10),
+                  Text(
+                      'InnoDesk is a modified version of RustDesk, '
+                      '© Purslane Ltd. and the RustDesk contributors, licensed under the '
+                      'GNU Affero General Public License v3.0. Changes by Innobrains '
+                      'Technologies are under the same licence. You can get the complete '
+                      'source code of this version from Innobrains Technologies.',
+                      style: InnoType.support(p.muted)),
+                  const SizedBox(height: 18),
+                  Row(children: [
+                    const Spacer(),
+                    InnoSoftButton(
+                        label: 'Close',
+                        height: 38,
+                        onPressed: () => Navigator.of(ctx).pop()),
+                    if (base.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      InnoPrimaryButton(
+                          label: 'Licence and source',
+                          height: 38,
+                          onPressed: () => launchUrlString('$base/legal',
+                              mode: LaunchMode.externalApplication)),
+                    ],
+                  ]),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -1,33 +1,48 @@
-// InnoDesk design tokens: brand kit colours (innodesk/branding/kit/08_Developer) with a soft
-// visual language - tinted canvas, borderless surfaces lifted by diffuse navy shadows, generous
-// radii, one cobalt "hero" gradient per screen.
+// InnoDesk design tokens. Same family as Innobrains' AgroPOS V2: a solid brand sidebar, white
+// header and panels with 1 px borders, compact controls, Lucide icons and Inter. InnoDesk's brand
+// is navy + cobalt (innodesk/branding/kit/08_Developer). No glass, glows or decorative gradients.
 import 'package:flutter/material.dart';
 
 abstract final class InnoColors {
-  // Brand (light)
+  // Brand
   static const primary = Color(0xFF245BEB);
   static const primaryHover = Color(0xFF1D4ED8);
+  static const primaryDark = Color(0xFF1A44B8);
   static const primarySoft = Color(0xFF4F7DF5);
-  static const primarySurface = Color(0xFFEEF4FF);
+  static const primarySurface = Color(0xFFEEF3FF);
   static const navy = Color(0xFF14213D);
-  static const surface = Color(0xFFFFFFFF);
-  static const background = Color(0xFFF3F6FC);
-  static const text = Color(0xFF172033);
-  static const muted = Color(0xFF64748B);
-  static const border = Color(0xFFE2E8F0);
-  static const success = Color(0xFF16A34A);
-  static const warning = Color(0xFFD97706);
-  static const error = Color(0xFFDC2626);
-  static const whatsapp = Color(0xFF16A34A);
 
-  // Brand (dark)
-  static const darkPrimary = Color(0xFF5B8CFF);
+  // Sidebar / brand bands (solid navy)
+  static const ink = Color(0xFF0E1A36);
+  static const ink2 = Color(0xFF112042);
+  static const inkRaised = Color(0xFF1A2B52);
+  static const inkLine = Color(0xFF22345E);
+  static const onInk = Color(0xFFFFFFFF);
+  static const onInkMuted = Color(0xFFA9B6D3);
+  static const onInkSubtle = Color(0xFF7584A8);
+
+  // Light canvas
+  static const surface = Color(0xFFFFFFFF);
+  static const background = Color(0xFFF5F7FA);
+  static const text = Color(0xFF111827);
+  static const muted = Color(0xFF4B5563);
+  static const border = Color(0xFFE3E7EE);
+
+  static const success = Color(0xFF15803D);
+  static const successBright = Color(0xFF22C55E);
+  static const warning = Color(0xFFD97706);
+  static const warningText = Color(0xFF92400E);
+  static const error = Color(0xFFDC2626);
+  static const whatsapp = Color(0xFF15803D);
+
+  // Dark canvas
+  static const darkPrimary = Color(0xFF6B98FF);
   static const darkBackground = Color(0xFF0B1220);
-  static const darkSidebar = Color(0xFF101A2D);
-  static const darkSurface = Color(0xFF152238);
-  static const darkText = Color(0xFFF1F5F9);
-  static const darkMuted = Color(0xFF94A3B8);
-  static const darkBorder = Color(0xFF26354D);
+  static const darkSidebar = ink;
+  static const darkSurface = Color(0xFF111A2E);
+  static const darkText = Color(0xFFEEF2F8);
+  static const darkMuted = Color(0xFF9CA8C0);
+  static const darkBorder = Color(0xFF223049);
 }
 
 /// Theme-aware colours and effects.
@@ -40,108 +55,130 @@ class InnoPalette {
 
   Color get primary => dark ? InnoColors.darkPrimary : InnoColors.primary;
   Color get primaryHover =>
-      dark ? const Color(0xFF7AA2FF) : InnoColors.primaryHover;
+      dark ? const Color(0xFF8AAEFF) : InnoColors.primaryHover;
   Color get primarySurface =>
-      dark ? const Color(0xFF1A2B4B) : InnoColors.primarySurface;
+      dark ? const Color(0xFF16244A) : InnoColors.primarySurface;
   Color get background =>
       dark ? InnoColors.darkBackground : InnoColors.background;
-  Color get sidebar => dark ? InnoColors.darkSidebar : InnoColors.background;
+  Color get sidebar => InnoColors.ink2;
   Color get surface => dark ? InnoColors.darkSurface : InnoColors.surface;
   Color get surfaceSunken =>
-      dark ? const Color(0xFF0F1A2E) : const Color(0xFFF4F7FC);
+      dark ? const Color(0xFF0D1526) : const Color(0xFFF3F5F9);
   Color get text => dark ? InnoColors.darkText : InnoColors.text;
   Color get muted => dark ? InnoColors.darkMuted : InnoColors.muted;
-  Color get subtle => dark ? const Color(0xFF64748B) : const Color(0xFF94A3B8);
+  Color get subtle => dark ? const Color(0xFF6B7794) : const Color(0xFF6B7280);
   Color get border => dark ? InnoColors.darkBorder : InnoColors.border;
-  Color get hairline => dark ? const Color(0xFF1E2C45) : const Color(0xFFEDF1F7);
-  Color get success => InnoColors.success;
+  Color get hairline =>
+      dark ? const Color(0xFF1A253B) : const Color(0xFFEEF1F5);
+  Color get success => dark ? const Color(0xFF4ADE80) : InnoColors.success;
   Color get warning => InnoColors.warning;
+  Color get warningText =>
+      dark ? const Color(0xFFFBBF24) : InnoColors.warningText;
   Color get error => InnoColors.error;
-  Color get hover => dark ? const Color(0xFF1C2B45) : const Color(0xFFE9EEF8);
+  Color get hover => dark ? const Color(0xFF16213A) : const Color(0xFFF3F6FB);
 
-  /// Diffuse, navy-tinted elevation instead of borders.
+  /// Panels: a hairline shadow under the border.
   List<BoxShadow> get softShadow => dark
-      ? const [
-          BoxShadow(color: Color(0x40000000), blurRadius: 24, offset: Offset(0, 10)),
-        ]
+      ? const []
       : const [
-          BoxShadow(color: Color(0x0F14213D), blurRadius: 28, offset: Offset(0, 10)),
-          BoxShadow(color: Color(0x0814213D), blurRadius: 4, offset: Offset(0, 1)),
+          BoxShadow(
+              color: Color(0x0A111827), blurRadius: 3, offset: Offset(0, 1)),
         ];
 
+  /// Popovers and dialogs.
   List<BoxShadow> get liftShadow => dark
       ? const [
-          BoxShadow(color: Color(0x55000000), blurRadius: 28, offset: Offset(0, 14)),
+          BoxShadow(
+              color: Color(0x66000000), blurRadius: 24, offset: Offset(0, 10)),
         ]
       : const [
-          BoxShadow(color: Color(0x1A14213D), blurRadius: 32, offset: Offset(0, 14)),
-          BoxShadow(color: Color(0x0A14213D), blurRadius: 6, offset: Offset(0, 2)),
+          BoxShadow(
+              color: Color(0x1F111827), blurRadius: 24, offset: Offset(0, 10)),
         ];
 
-  /// Glow under primary buttons.
   List<BoxShadow> get primaryGlow => [
         BoxShadow(
-            color: primary.withOpacity(dark ? 0.35 : 0.30),
-            blurRadius: 18,
-            offset: const Offset(0, 8)),
+            color: InnoColors.primary.withOpacity(dark ? 0.35 : 0.22),
+            blurRadius: 8,
+            offset: const Offset(0, 3)),
       ];
 
-  /// The one brand gradient (hero surfaces only).
+  /// Primary button: a barely-there vertical gradient keeps it from looking flat.
+  LinearGradient get primaryFill => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF2A62F0), Color(0xFF2152DD)],
+      );
+
+  /// Sign-in button (as AgroPOS' sign-in: brand dark to brand).
   LinearGradient get hero => const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF1F4FD8), Color(0xFF3B6EF2), Color(0xFF5B8CFF)],
-        stops: [0.0, 0.55, 1.0],
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [InnoColors.ink2, InnoColors.primary],
       );
 }
 
-/// 8-point spacing with 4 px half steps.
+/// 4-point spacing.
 abstract final class InnoSpace {
   static const double xs = 4;
   static const double sm = 8;
   static const double md = 12;
   static const double lg = 16;
-  static const double xl = 24;
-  static const double xxl = 32;
+  static const double xl = 20;
+  static const double xxl = 28;
 }
 
 abstract final class InnoRadius {
-  static const double control = 10;
-  static const double card = 16;
-  static const double hero = 20;
-  static const double dialog = 18;
+  static const double control = 8;
+  static const double card = 12;
+  static const double hero = 12;
+  static const double dialog = 16;
 }
 
-/// Type scale. Segoe UI is the Windows UI face.
+abstract final class InnoMotionSpec {
+  static const fast = Duration(milliseconds: 140);
+  static const medium = Duration(milliseconds: 240);
+  static const slow = Duration(milliseconds: 420);
+  static const Curve ease = Curves.easeOutCubic;
+  static const Curve spring = Curves.easeOutBack;
+}
+
+/// Type scale: Inter throughout (bundled, SIL OFL).
 abstract final class InnoType {
-  static const String family = 'Segoe UI';
+  static const String family = 'Inter';
+  static const String display = 'Inter';
+  static const List<String> fallback = ['Segoe UI'];
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 
-  static TextStyle pageTitle(Color c) => TextStyle(
-      fontFamily: family,
-      fontSize: 22,
-      fontWeight: FontWeight.w700,
-      letterSpacing: -0.2,
-      color: c);
-  static TextStyle cardTitle(Color c) => TextStyle(
-      fontFamily: family, fontSize: 15, fontWeight: FontWeight.w600, color: c);
-  static TextStyle label(Color c) =>
-      TextStyle(fontFamily: family, fontSize: 13, color: c, height: 1.35);
-  static TextStyle labelStrong(Color c) => TextStyle(
-      fontFamily: family, fontSize: 13, fontWeight: FontWeight.w600, color: c);
-  static TextStyle support(Color c) =>
-      TextStyle(fontFamily: family, fontSize: 12, color: c, height: 1.4);
-  static TextStyle overline(Color c) => TextStyle(
-      fontFamily: family,
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0.8,
-      color: c);
+  static TextStyle _t(double size, FontWeight w, Color c,
+          {double? height, double spacing = 0}) =>
+      TextStyle(
+          fontFamily: family,
+          fontFamilyFallback: fallback,
+          fontSize: size,
+          fontWeight: w,
+          height: height,
+          letterSpacing: spacing,
+          color: c);
+
+  static TextStyle hero(Color c) =>
+      _t(20, FontWeight.w700, c, spacing: -0.4, height: 1.2);
+  static TextStyle pageTitle(Color c) =>
+      _t(18, FontWeight.w700, c, spacing: -0.3, height: 1.2);
+  static TextStyle cardTitle(Color c) =>
+      _t(14, FontWeight.w600, c, spacing: -0.1);
+  static TextStyle label(Color c) => _t(13, FontWeight.w400, c, height: 1.4);
+  static TextStyle labelStrong(Color c) => _t(13, FontWeight.w600, c);
+  static TextStyle support(Color c) => _t(12, FontWeight.w400, c, height: 1.4);
+  static TextStyle overline(Color c) =>
+      _t(10.5, FontWeight.w600, c, spacing: 0.9);
   static TextStyle deviceId(Color c, {double size = 32}) => TextStyle(
       fontFamily: family,
+      fontFamilyFallback: fallback,
       fontSize: size,
       fontWeight: FontWeight.w700,
-      letterSpacing: 1.2,
+      letterSpacing: -0.3,
+      height: 1.15,
       color: c,
       fontFeatures: tabular);
 }

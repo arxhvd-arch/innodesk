@@ -1,18 +1,20 @@
-// Shared InnoDesk UI building blocks (soft style). Presentational only: no FFI calls, so they can
-// be rendered in widget tests (see flutter/test/innodesk_preview_test.dart).
+// Shared InnoDesk UI building blocks (compact, AgroPOS-family style). Presentational only: no FFI
+// calls, so they can be rendered in widget tests (see flutter/test/innodesk_preview_test.dart).
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import 'inno_assets.dart';
+import 'inno_motion.dart';
 import 'inno_tokens.dart';
 
-/// Borderless surface lifted by a soft shadow (hairline border in dark mode).
+/// Panel: white, 1 px border, 12 px radius, optional compact header with a divider.
 class InnoCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final String? title;
   final String? subtitle;
+  final String? icon;
   final Widget? trailing;
   final bool expand;
   const InnoCard({
@@ -20,141 +22,113 @@ class InnoCard extends StatelessWidget {
     required this.child,
     this.title,
     this.subtitle,
+    this.icon,
     this.trailing,
     this.expand = false,
-    this.padding = const EdgeInsets.all(InnoSpace.xl - 4),
+    this.padding = const EdgeInsets.all(16),
   });
 
   @override
   Widget build(BuildContext context) {
     final p = InnoPalette.of(context);
+    final body = Padding(padding: padding, child: child);
     return Container(
       decoration: BoxDecoration(
         color: p.surface,
         borderRadius: BorderRadius.circular(InnoRadius.card),
-        border: p.dark ? Border.all(color: p.hairline) : null,
+        border: Border.all(color: p.border),
         boxShadow: p.softShadow,
       ),
-      padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
         children: [
-          if (title != null)
+          if (title != null) ...[
             Padding(
-              padding: const EdgeInsets.only(bottom: InnoSpace.lg),
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
               child: Row(children: [
+                if (icon != null) ...[
+                  InnoIconTile(icon!, size: 28, soft: true),
+                  const SizedBox(width: 10),
+                ],
                 Expanded(
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title!, style: InnoType.cardTitle(p.text)),
                         if (subtitle != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(subtitle!,
-                                style: InnoType.support(p.muted)),
-                          ),
+                          Text(subtitle!,
+                              style: InnoType.support(p.muted)
+                                  .copyWith(fontSize: 11.5)),
                       ]),
                 ),
                 if (trailing != null) trailing!,
               ]),
             ),
-          if (expand) Expanded(child: child) else child,
+            Divider(height: 1, thickness: 1, color: p.hairline),
+          ],
+          if (expand) Expanded(child: body) else body,
         ],
       ),
     );
   }
 }
 
-/// Decoration drawn from the InnoDesk mark: two open screen corners and the two-way arrow,
-/// large and faint, bleeding off the hero card's right edge.
-class InnoMarkPainter extends CustomPainter {
-  final Color color;
-  const InnoMarkPainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.height * 1.15;
-    final ox = size.width - s * 0.62;
-    final oy = -s * 0.08;
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.075
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    Offset o(double x, double y) => Offset(ox + x * s, oy + y * s);
-    // upper-left open corner
-    canvas.drawPath(
-        Path()
-          ..moveTo(o(0.18, 0.52).dx, o(0.18, 0.52).dy)
-          ..lineTo(o(0.18, 0.22).dx, o(0.18, 0.22).dy)
-          ..lineTo(o(0.48, 0.22).dx, o(0.48, 0.22).dy),
-        paint);
-    // lower-right open corner
-    canvas.drawPath(
-        Path()
-          ..moveTo(o(0.82, 0.40).dx, o(0.82, 0.40).dy)
-          ..lineTo(o(0.82, 0.70).dx, o(0.82, 0.70).dy)
-          ..lineTo(o(0.52, 0.70).dx, o(0.52, 0.70).dy),
-        paint);
-    // two-way arrow
-    canvas.drawLine(o(0.36, 0.56), o(0.64, 0.36), paint);
-    canvas.drawPath(
-        Path()
-          ..moveTo(o(0.52, 0.34).dx, o(0.52, 0.34).dy)
-          ..lineTo(o(0.66, 0.34).dx, o(0.66, 0.34).dy)
-          ..lineTo(o(0.66, 0.48).dx, o(0.66, 0.48).dy),
-        paint);
-    canvas.drawPath(
-        Path()
-          ..moveTo(o(0.34, 0.44).dx, o(0.34, 0.44).dy)
-          ..lineTo(o(0.34, 0.58).dx, o(0.34, 0.58).dy)
-          ..lineTo(o(0.48, 0.58).dx, o(0.48, 0.58).dy),
-        paint);
-    // stand
-    canvas.drawLine(o(0.40, 0.86), o(0.60, 0.86), paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant InnoMarkPainter old) => old.color != color;
-}
-
-/// Cobalt hero surface with the mark decoration.
-class InnoHero extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final BorderRadius? radius;
-  const InnoHero(
-      {super.key,
-      required this.child,
-      this.padding = const EdgeInsets.all(InnoSpace.xl),
-      this.radius});
+/// Icon in a small rounded square: tinted ([soft]) or solid brand.
+class InnoIconTile extends StatelessWidget {
+  final String icon;
+  final double size;
+  final bool soft;
+  final Color? color;
+  const InnoIconTile(this.icon,
+      {super.key, this.size = 32, this.soft = true, this.color});
 
   @override
   Widget build(BuildContext context) {
     final p = InnoPalette.of(context);
-    final r = radius ?? BorderRadius.circular(InnoRadius.hero);
+    final c = color ?? p.primary;
     return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
-        gradient: p.hero,
-        borderRadius: r,
-        boxShadow: p.primaryGlow,
+        color: soft ? c.withOpacity(p.dark ? 0.16 : 0.09) : c,
+        borderRadius: BorderRadius.circular(size * 0.26),
       ),
-      child: ClipRRect(
-        borderRadius: r,
-        child: CustomPaint(
-          painter: const InnoMarkPainter(Color(0x12FFFFFF)),
-          child: Padding(padding: padding, child: child),
-        ),
-      ),
+      child: InnoIcon(icon, size: size * 0.52, color: soft ? c : Colors.white),
     );
   }
 }
 
-/// Is an incoming request from signed-in Innobrains staff? (Quick Support, see inno_account.dart.)
-enum InnoVerifyState { checking, verified, notVerified, unavailable }
+/// Faint InnoDesk mark; kept for API compatibility (not drawn by the compact design).
+class InnoMarkPainter extends CustomPainter {
+  final Color color;
+  const InnoMarkPainter(this.color);
+  @override
+  void paint(Canvas canvas, Size size) {}
+  @override
+  bool shouldRepaint(covariant InnoMarkPainter old) => false;
+}
+
+/// Solid navy brand surface.
+class InnoHero extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final BorderRadius? radius;
+  final bool mark;
+  const InnoHero(
+      {super.key,
+      required this.child,
+      this.padding = const EdgeInsets.all(InnoSpace.lg),
+      this.radius,
+      this.mark = false});
+
+  @override
+  Widget build(BuildContext context) => InnoAurora(
+        radius: radius ?? BorderRadius.circular(InnoRadius.hero),
+        child: Padding(padding: padding, child: child),
+      );
+}
 
 /// Connection / readiness states shown to people. Each maps to a real signal (inno_live.dart).
 enum InnoConnState {
@@ -166,10 +140,13 @@ enum InnoConnState {
   notConfigured,
 }
 
+/// Is an incoming request from signed-in Innobrains staff? (Quick Support, see inno_account.dart.)
+enum InnoVerifyState { checking, verified, notVerified, unavailable }
+
 extension InnoConnStateText on InnoConnState {
   String get label => switch (this) {
         InnoConnState.initializing => 'Starting',
-        InnoConnState.connectingToServer => 'Connecting to server',
+        InnoConnState.connectingToServer => 'Connecting',
         InnoConnState.ready => 'Ready for support',
         InnoConnState.serverUnavailable => 'Server unavailable',
         InnoConnState.serviceStopped => 'Incoming access off',
@@ -197,29 +174,24 @@ extension InnoConnStateText on InnoConnState {
           p.warning,
         _ => p.error,
       };
+
+  bool get live =>
+      this == InnoConnState.ready || this == InnoConnState.connectingToServer;
 }
 
 class InnoStatusDot extends StatelessWidget {
   final Color color;
   final double size;
   final bool halo;
-  const InnoStatusDot(this.color, {super.key, this.size = 8, this.halo = false});
+  const InnoStatusDot(this.color,
+      {super.key, this.size = 8, this.halo = false});
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          boxShadow: halo
-              ? [BoxShadow(color: color.withOpacity(0.35), blurRadius: 0, spreadRadius: 3)]
-              : null,
-        ),
-      );
+  Widget build(BuildContext context) =>
+      InnoPulseDot(color, size: size, pulse: halo);
 }
 
-/// Status chip. [onHero] renders it for the cobalt hero surface.
+/// Status chip. [onHero] renders it on the navy surfaces.
 class InnoStatusPill extends StatelessWidget {
   final InnoConnState state;
   final bool onHero;
@@ -228,24 +200,31 @@ class InnoStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = InnoPalette.of(context);
-    final c = state.color(p);
-    final bg = onHero
-        ? Colors.white.withOpacity(0.16)
-        : c.withOpacity(p.dark ? 0.16 : 0.10);
-    final fg = onHero ? Colors.white : p.text;
+    final c = onHero && state == InnoConnState.ready
+        ? InnoColors.successBright
+        : state.color(p);
     return Tooltip(
       message: state.detail,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      child: AnimatedContainer(
+        duration: InnoMotionSpec.medium,
+        height: 26,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-            color: bg, borderRadius: BorderRadius.circular(999)),
+          color: onHero
+              ? const Color(0x1AFFFFFF)
+              : c.withOpacity(p.dark ? 0.14 : 0.08),
+          borderRadius: BorderRadius.circular(999),
+        ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          InnoStatusDot(onHero && state == InnoConnState.ready
-              ? const Color(0xFF4ADE80)
-              : c),
-          const SizedBox(width: 6),
-          Text(state.label,
-              style: InnoType.support(fg).copyWith(fontWeight: FontWeight.w600)),
+          InnoPulseDot(c, size: 7, pulse: state.live),
+          const SizedBox(width: 7),
+          AnimatedSwitcher(
+            duration: InnoMotionSpec.medium,
+            child: Text(state.label,
+                key: ValueKey(state),
+                style: InnoType.support(onHero ? InnoColors.onInk : c)
+                    .copyWith(fontWeight: FontWeight.w600, fontSize: 11.5)),
+          ),
         ]),
       ),
     );
@@ -257,86 +236,71 @@ class InnoChip extends StatelessWidget {
   final String label;
   final String? icon;
   final Color color;
-  const InnoChip(this.label, {super.key, this.icon, required this.color});
+  final bool spin;
+  const InnoChip(this.label,
+      {super.key, this.icon, required this.color, this.spin = false});
 
   @override
   Widget build(BuildContext context) {
     final p = InnoPalette.of(context);
+    Widget? ic = icon == null ? null : InnoIcon(icon!, size: 12, color: color);
+    if (ic != null && spin) ic = InnoSpin(child: ic);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      height: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-          color: color.withOpacity(p.dark ? 0.18 : 0.10),
-          borderRadius: BorderRadius.circular(999)),
+        color: color.withOpacity(p.dark ? 0.14 : 0.08),
+        borderRadius: BorderRadius.circular(999),
+      ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[
-          InnoIcon(icon!, size: 13, color: color),
-          const SizedBox(width: 4),
-        ],
+        if (ic != null) ...[ic, const SizedBox(width: 5)],
         Text(label,
-            style: InnoType.support(color).copyWith(fontWeight: FontWeight.w600)),
+            style: InnoType.support(color)
+                .copyWith(fontWeight: FontWeight.w600, fontSize: 11.5)),
       ]),
     );
   }
 }
 
-/// Primary call to action: solid cobalt with a soft glow.
-class InnoPrimaryButton extends StatefulWidget {
-  final String label;
-  final String? icon;
-  final VoidCallback? onPressed;
-  final double height;
-  const InnoPrimaryButton(
-      {super.key,
-      required this.label,
-      this.icon,
-      this.onPressed,
-      this.height = 44});
+/// Shared hover / press behaviour for buttons.
+class _Pressable extends StatefulWidget {
+  final VoidCallback? onTap;
+  final Widget Function(bool hover, bool pressed) builder;
+  final String? semantics;
+  const _Pressable(
+      {required this.onTap, required this.builder, this.semantics});
 
   @override
-  State<InnoPrimaryButton> createState() => _InnoPrimaryButtonState();
+  State<_Pressable> createState() => _PressableState();
 }
 
-class _InnoPrimaryButtonState extends State<InnoPrimaryButton> {
+class _PressableState extends State<_Pressable> {
   bool _hover = false;
+  bool _down = false;
 
   @override
   Widget build(BuildContext context) {
-    final p = InnoPalette.of(context);
-    final enabled = widget.onPressed != null;
+    final enabled = widget.onTap != null;
     return Semantics(
       button: true,
       enabled: enabled,
-      label: widget.label,
+      label: widget.semantics,
       child: MouseRegion(
         cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
         onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
+        onExit: (_) => setState(() {
+          _hover = false;
+          _down = false;
+        }),
         child: GestureDetector(
-          onTap: widget.onPressed,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            height: widget.height,
-            padding: const EdgeInsets.symmetric(horizontal: InnoSpace.lg),
-            decoration: BoxDecoration(
-              color: !enabled
-                  ? p.primary.withOpacity(0.4)
-                  : (_hover ? p.primaryHover : p.primary),
-              borderRadius: BorderRadius.circular(InnoRadius.control + 2),
-              boxShadow: enabled ? p.primaryGlow : null,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (widget.icon != null) ...[
-                  InnoIcon(widget.icon!, size: 17, color: Colors.white),
-                  const SizedBox(width: InnoSpace.sm),
-                ],
-                Text(widget.label,
-                    style: InnoType.labelStrong(Colors.white)
-                        .copyWith(fontSize: 14)),
-              ],
-            ),
+          onTap: widget.onTap,
+          onTapDown: enabled ? (_) => setState(() => _down = true) : null,
+          onTapUp: enabled ? (_) => setState(() => _down = false) : null,
+          onTapCancel: () => setState(() => _down = false),
+          child: AnimatedScale(
+            scale: _down ? 0.98 : 1,
+            duration: const Duration(milliseconds: 100),
+            child: widget.builder(_hover && enabled, _down),
           ),
         ),
       ),
@@ -344,12 +308,79 @@ class _InnoPrimaryButtonState extends State<InnoPrimaryButton> {
   }
 }
 
-/// Secondary soft button (tinted fill, no border).
-class InnoSoftButton extends StatefulWidget {
+/// Primary call to action: solid cobalt.
+class InnoPrimaryButton extends StatelessWidget {
   final String label;
   final String? icon;
   final VoidCallback? onPressed;
-  final Color? color; // accent; default text colour
+  final double height;
+  final bool busy;
+  final bool brand; // navy-to-cobalt (sign-in)
+  const InnoPrimaryButton(
+      {super.key,
+      required this.label,
+      this.icon,
+      this.onPressed,
+      this.height = 38,
+      this.busy = false,
+      this.brand = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = InnoPalette.of(context);
+    final enabled = onPressed != null;
+    final arrow = icon == 'arrow-right';
+    return _Pressable(
+      onTap: onPressed,
+      semantics: label,
+      builder: (hover, _) => AnimatedContainer(
+        duration: InnoMotionSpec.fast,
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          gradient: brand ? p.hero : (hover ? null : p.primaryFill),
+          color: brand ? null : (hover ? InnoColors.primaryDark : null),
+          borderRadius: BorderRadius.circular(InnoRadius.control),
+          boxShadow: enabled ? p.primaryGlow : null,
+        ),
+        foregroundDecoration: enabled
+            ? null
+            : BoxDecoration(
+                color: p.surface.withOpacity(0.45),
+                borderRadius: BorderRadius.circular(InnoRadius.control)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (busy) ...[
+              const InnoSpin(
+                  child: InnoIcon('spinner', size: 15, color: Colors.white)),
+              const SizedBox(width: 8),
+            ] else if (icon != null && !arrow) ...[
+              InnoIcon(icon!, size: 15, color: Colors.white),
+              const SizedBox(width: 8),
+            ],
+            Text(label, style: InnoType.labelStrong(Colors.white)),
+            if (arrow)
+              AnimatedPadding(
+                duration: InnoMotionSpec.fast,
+                padding: EdgeInsets.only(left: hover ? 10 : 7),
+                child: const InnoIcon('arrow-right',
+                    size: 15, color: Colors.white),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Secondary button: outlined neutral, or tinted with [color]; white on navy with [onHero].
+class InnoSoftButton extends StatelessWidget {
+  final String label;
+  final String? icon;
+  final VoidCallback? onPressed;
+  final Color? color;
   final double height;
   final bool onHero;
   const InnoSoftButton(
@@ -358,58 +389,154 @@ class InnoSoftButton extends StatefulWidget {
       this.icon,
       this.onPressed,
       this.color,
-      this.height = 40,
+      this.height = 36,
       this.onHero = false});
-
-  @override
-  State<InnoSoftButton> createState() => _InnoSoftButtonState();
-}
-
-class _InnoSoftButtonState extends State<InnoSoftButton> {
-  bool _hover = false;
 
   @override
   Widget build(BuildContext context) {
     final p = InnoPalette.of(context);
-    final Color fg;
-    final Color bg;
-    if (widget.onHero) {
-      fg = InnoColors.primary;
-      bg = _hover ? const Color(0xFFEFF4FF) : Colors.white;
-    } else {
-      fg = widget.color ?? p.text;
-      final base = widget.color ?? p.muted;
-      bg = base.withOpacity(_hover ? (p.dark ? 0.24 : 0.14) : (p.dark ? 0.14 : 0.08));
-    }
-    return Semantics(
-      button: true,
-      label: widget.label,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: widget.onPressed,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            height: widget.height,
-            padding: const EdgeInsets.symmetric(horizontal: InnoSpace.lg),
-            decoration: BoxDecoration(
-                color: bg,
-                borderRadius: BorderRadius.circular(InnoRadius.control + 2)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (widget.icon != null) ...[
-                  InnoIcon(widget.icon!, size: 16, color: fg),
-                  const SizedBox(width: InnoSpace.sm),
-                ],
-                Flexible(
-                  child: Text(widget.label,
-                      overflow: TextOverflow.ellipsis,
-                      style: InnoType.labelStrong(fg)),
-                ),
+    return _Pressable(
+      onTap: onPressed,
+      semantics: label,
+      builder: (hover, _) {
+        final Color fg;
+        final Color bg;
+        final Color? line;
+        if (onHero) {
+          fg = InnoColors.ink;
+          bg = hover ? const Color(0xFFE8EEFF) : Colors.white;
+          line = null;
+        } else if (color != null) {
+          fg = color!;
+          bg = color!.withOpacity(
+              hover ? (p.dark ? 0.20 : 0.12) : (p.dark ? 0.12 : 0.06));
+          line = color!.withOpacity(0.30);
+        } else {
+          fg = p.text;
+          bg = hover ? p.hover : p.surface;
+          line = p.border;
+        }
+        return AnimatedContainer(
+          duration: InnoMotionSpec.fast,
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(InnoRadius.control),
+            border: line == null ? null : Border.all(color: line),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                InnoIcon(icon!, size: 15, color: fg),
+                const SizedBox(width: 7),
+              ],
+              Flexible(
+                child: Text(label,
+                    overflow: TextOverflow.ellipsis,
+                    style: InnoType.labelStrong(fg)),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Square icon button with tooltip, hover and press states.
+class InnoIconButton extends StatelessWidget {
+  final String icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final double size;
+  final bool onHero;
+  final Color? color;
+  final bool outlined;
+  const InnoIconButton(
+      {super.key,
+      required this.icon,
+      required this.tooltip,
+      this.onPressed,
+      this.size = 32,
+      this.onHero = false,
+      this.color,
+      this.outlined = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = InnoPalette.of(context);
+    return Tooltip(
+      message: tooltip,
+      child: _Pressable(
+        onTap: onPressed,
+        semantics: tooltip,
+        builder: (hover, _) => AnimatedContainer(
+          duration: InnoMotionSpec.fast,
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: onHero
+                ? Colors.white.withOpacity(hover ? 0.16 : 0.0)
+                : (hover
+                    ? p.hover
+                    : (outlined ? p.surface : Colors.transparent)),
+            borderRadius: BorderRadius.circular(InnoRadius.control),
+            border: outlined ? Border.all(color: p.border) : null,
+          ),
+          child: InnoIcon(icon,
+              size: 16,
+              color: color ??
+                  (onHero
+                      ? InnoColors.onInkMuted
+                      : (hover ? p.text : p.muted))),
+        ),
+      ),
+    );
+  }
+}
+
+/// On/off switch.
+class InnoSwitch extends StatelessWidget {
+  final bool value;
+  final bool enabled;
+  const InnoSwitch({super.key, required this.value, this.enabled = true});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = InnoPalette.of(context);
+    return Opacity(
+      opacity: enabled ? 1 : 0.5,
+      child: AnimatedContainer(
+        duration: InnoMotionSpec.medium,
+        curve: InnoMotionSpec.ease,
+        width: 34,
+        height: 20,
+        padding: const EdgeInsets.all(2.5),
+        decoration: BoxDecoration(
+          color: value
+              ? p.primary
+              : (p.dark ? const Color(0xFF2A3650) : const Color(0xFFCBD2DD)),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: AnimatedAlign(
+          duration: InnoMotionSpec.medium,
+          curve: InnoMotionSpec.spring,
+          alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            width: 15,
+            height: 15,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                    color: Color(0x33111827),
+                    blurRadius: 2,
+                    offset: Offset(0, 1))
               ],
             ),
           ),
@@ -419,58 +546,8 @@ class _InnoSoftButtonState extends State<InnoSoftButton> {
   }
 }
 
-/// Square icon button with tooltip, hover and focus states.
-class InnoIconButton extends StatefulWidget {
-  final String icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-  final double size;
-  final bool onHero;
-  const InnoIconButton(
-      {super.key,
-      required this.icon,
-      required this.tooltip,
-      this.onPressed,
-      this.size = 34,
-      this.onHero = false});
-
-  @override
-  State<InnoIconButton> createState() => _InnoIconButtonState();
-}
-
-class _InnoIconButtonState extends State<InnoIconButton> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = InnoPalette.of(context);
-    final fg = widget.onHero ? Colors.white : (_hover ? p.text : p.muted);
-    final bg = widget.onHero
-        ? Colors.white.withOpacity(_hover ? 0.26 : 0.16)
-        : (_hover ? p.hover : Colors.transparent);
-    return Tooltip(
-      message: widget.tooltip,
-      child: InkWell(
-        onTap: widget.onPressed,
-        onHover: (v) => setState(() => _hover = v),
-        borderRadius: BorderRadius.circular(InnoRadius.control),
-        child: Container(
-          width: widget.size,
-          height: widget.size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(InnoRadius.control),
-          ),
-          child: InnoIcon(widget.icon, size: 17, color: fg),
-        ),
-      ),
-    );
-  }
-}
-
-/// Selectable tile (connection modes, permissions).
-class InnoChoiceTile extends StatefulWidget {
+/// Permission row: icon, label, detail, switch.
+class InnoChoiceTile extends StatelessWidget {
   final String icon;
   final String label;
   final String? detail;
@@ -478,9 +555,7 @@ class InnoChoiceTile extends StatefulWidget {
   final bool enabled;
   final VoidCallback? onTap;
   final bool checkmark;
-  /// Icon above a centred label (narrow tiles).
   final bool vertical;
-  /// Placed directly on the page canvas (not inside a card): unselected tiles get a surface.
   final bool onCanvas;
   const InnoChoiceTile({
     super.key,
@@ -496,192 +571,183 @@ class InnoChoiceTile extends StatefulWidget {
   });
 
   @override
-  State<InnoChoiceTile> createState() => _InnoChoiceTileState();
-}
-
-class _InnoChoiceTileState extends State<InnoChoiceTile> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
     final p = InnoPalette.of(context);
-    final sel = widget.selected;
-    final accent = p.primary;
-    return Semantics(
-      selected: sel,
-      button: true,
-      enabled: widget.enabled,
-      label: widget.label,
-      child: MouseRegion(
-        cursor: widget.enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: widget.enabled ? widget.onTap : null,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            padding: const EdgeInsets.all(InnoSpace.md),
-            decoration: BoxDecoration(
-              color: sel
-                  ? p.primarySurface
-                  : (_hover
-                      ? p.hover
-                      : (widget.onCanvas ? p.surface : p.surfaceSunken)),
-              borderRadius: BorderRadius.circular(InnoRadius.control + 2),
-              border: Border.all(
-                  color: sel ? accent.withOpacity(0.55) : Colors.transparent,
-                  width: 1.4),
-              boxShadow: widget.onCanvas && !sel && !p.dark ? p.softShadow : null,
-            ),
-            child: widget.vertical
-                ? Column(mainAxisSize: MainAxisSize.min, children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: sel ? accent : p.surface,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: InnoIcon(widget.icon,
-                          size: 16, color: sel ? Colors.white : p.muted),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(widget.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: InnoType.labelStrong(sel ? p.primary : p.text)),
-                  ])
-                : Row(children: [
-              Container(
-                width: 30,
-                height: 30,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: sel ? accent : p.surface,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: InnoIcon(widget.icon,
-                    size: 16, color: sel ? Colors.white : p.muted),
-              ),
-              const SizedBox(width: InnoSpace.sm + 2),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(widget.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: InnoType.labelStrong(sel ? p.text : p.text)),
-                    if (widget.detail != null)
-                      Text(widget.detail!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: InnoType.support(p.muted).copyWith(fontSize: 11)),
-                  ],
-                ),
-              ),
-              if (widget.checkmark)
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 140),
-                  opacity: sel ? 1 : 0,
-                  child: Container(
-                    width: 18,
-                    height: 18,
-                    alignment: Alignment.center,
-                    decoration:
-                        BoxDecoration(color: accent, shape: BoxShape.circle),
-                    child: const InnoIcon('check', size: 12, color: Colors.white),
-                  ),
-                ),
-            ]),
-          ),
+    final sel = selected;
+    return _Pressable(
+      onTap: enabled ? onTap : null,
+      semantics: label,
+      builder: (hover, _) => AnimatedContainer(
+        duration: InnoMotionSpec.fast,
+        padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+        decoration: BoxDecoration(
+          color: hover ? p.hover : p.surface,
+          borderRadius: BorderRadius.circular(InnoRadius.control + 2),
+          border:
+              Border.all(color: sel ? p.primary.withOpacity(0.5) : p.border),
         ),
+        child: Row(children: [
+          InnoIconTile(icon,
+              size: 30, soft: true, color: sel ? p.primary : p.muted),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: InnoType.labelStrong(p.text)),
+                if (detail != null)
+                  Text(detail!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          InnoType.support(p.muted).copyWith(fontSize: 11.5)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          InnoSwitch(value: sel, enabled: enabled),
+        ]),
       ),
     );
   }
 }
 
-/// Initials avatar with a colour derived from the name.
+/// Initials avatar: tinted circle with a coloured letter (as AgroPOS).
 class InnoAvatar extends StatelessWidget {
   final String name;
   final double size;
-  const InnoAvatar(this.name, {super.key, this.size = 40});
+  final bool onDark;
+  const InnoAvatar(this.name, {super.key, this.size = 36, this.onDark = false});
 
   static const _tints = [
     Color(0xFF245BEB),
-    Color(0xFF0E9F6E),
+    Color(0xFF15803D),
     Color(0xFF7C3AED),
-    Color(0xFFD97706),
-    Color(0xFF0891B2),
-    Color(0xFFDB2777),
+    Color(0xFFC2410C),
+    Color(0xFF0369A1),
+    Color(0xFFBE185D),
   ];
 
-  @override
-  Widget build(BuildContext context) {
-    final p = InnoPalette.of(context);
+  static String initials(String name) {
     final words = name
         .replaceAll(RegExp(r'[^A-Za-z0-9\s]'), ' ')
         .trim()
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
         .toList();
-    final initials = words.isEmpty
-        ? '?'
-        : (words.length == 1
-                ? words[0].substring(0, math.min(2, words[0].length))
-                : '${words[0][0]}${words[1][0]}')
-            .toUpperCase();
-    final tint = _tints[name.codeUnits.fold<int>(0, (a, b) => a + b) % _tints.length];
+    if (words.isEmpty) return '?';
+    return (words.length == 1
+            ? words[0].substring(0, math.min(2, words[0].length))
+            : '${words[0][0]}${words[1][0]}')
+        .toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = InnoPalette.of(context);
+    final t =
+        _tints[name.codeUnits.fold<int>(0, (a, b) => a + b) % _tints.length];
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: tint.withOpacity(p.dark ? 0.24 : 0.12),
-        borderRadius: BorderRadius.circular(size * 0.32),
+        color: onDark
+            ? Colors.white.withOpacity(0.12)
+            : t.withOpacity(p.dark ? 0.22 : 0.10),
+        shape: BoxShape.circle,
       ),
-      child: Text(initials,
+      child: Text(initials(name),
           style: TextStyle(
               fontFamily: InnoType.family,
-              fontSize: size * 0.36,
+              fontFamilyFallback: InnoType.fallback,
+              fontSize: size * 0.38,
               fontWeight: FontWeight.w700,
-              color: p.dark ? Color.lerp(tint, Colors.white, 0.35) : tint)),
+              color: onDark
+                  ? Colors.white
+                  : (p.dark ? Color.lerp(t, Colors.white, 0.4) : t))),
     );
   }
 }
 
-/// Avatar wrapped in a countdown ring (fraction 1 = full time left).
+/// Avatar inside a countdown ring, with soft radar pulses while waiting.
 class InnoCountdownAvatar extends StatelessWidget {
   final String name;
   final double fraction;
   final double size;
+  final Color? accent;
   const InnoCountdownAvatar(
-      {super.key, required this.name, required this.fraction, this.size = 64});
+      {super.key,
+      required this.name,
+      required this.fraction,
+      this.size = 44,
+      this.accent});
 
   @override
   Widget build(BuildContext context) {
     final p = InnoPalette.of(context);
-    final ring = fraction > 0.3 ? p.primary : p.warning;
-    return SizedBox(
-      width: size + 12,
-      height: size + 12,
-      child: Stack(alignment: Alignment.center, children: [
-        SizedBox(
-          width: size + 12,
-          height: size + 12,
-          child: CircularProgressIndicator(
-            value: fraction.clamp(0.0, 1.0),
-            strokeWidth: 3,
-            backgroundColor: p.hairline,
-            valueColor: AlwaysStoppedAnimation(ring),
+    final ring = accent ?? (fraction > 0.3 ? p.primary : p.warning);
+    final ringSize = size + 10;
+    return InnoRadar(
+      color: ring.withOpacity(0.6),
+      inner: ringSize / 2,
+      outer: ringSize / 2 + 10,
+      child: SizedBox(
+        width: ringSize,
+        height: ringSize,
+        child: Stack(alignment: Alignment.center, children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(end: fraction.clamp(0.0, 1.0)),
+            duration: const Duration(milliseconds: 900),
+            builder: (context, v, _) => CustomPaint(
+              size: Size.square(ringSize),
+              painter: _RingPainter(v, ring, p.hairline),
+            ),
           ),
-        ),
-        InnoAvatar(name, size: size),
-      ]),
+          InnoAvatar(name, size: size),
+        ]),
+      ),
     );
   }
+}
+
+class _RingPainter extends CustomPainter {
+  final double v;
+  final Color color;
+  final Color track;
+  const _RingPainter(this.v, this.color, this.track);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = (Offset.zero & size).deflate(1.25);
+    canvas.drawArc(
+        r,
+        0,
+        math.pi * 2,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..color = track);
+    canvas.drawArc(
+        r,
+        -math.pi / 2,
+        math.pi * 2 * v,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..strokeCap = StrokeCap.round
+          ..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RingPainter old) =>
+      old.v != v || old.color != color;
 }
 
 class InnoKeyValue extends StatelessWidget {
@@ -699,7 +765,8 @@ class InnoKeyValue extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(children: [
         SizedBox(
-            width: labelWidth, child: Text(label, style: InnoType.label(p.muted))),
+            width: labelWidth,
+            child: Text(label, style: InnoType.label(p.muted))),
         Expanded(
             child: Text(value,
                 overflow: TextOverflow.ellipsis,
@@ -711,8 +778,8 @@ class InnoKeyValue extends StatelessWidget {
   }
 }
 
-/// Side navigation item: soft pill, white lifted surface when selected.
-class InnoNavItem extends StatefulWidget {
+/// Sidebar navigation item (AgroPOS style): icon in a tile; the active item is filled.
+class InnoNavItem extends StatelessWidget {
   final String icon;
   final String label;
   final bool selected;
@@ -725,59 +792,51 @@ class InnoNavItem extends StatefulWidget {
       required this.onTap});
 
   @override
-  State<InnoNavItem> createState() => _InnoNavItemState();
-}
-
-class _InnoNavItemState extends State<InnoNavItem> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
-    final p = InnoPalette.of(context);
-    final sel = widget.selected;
-    final fg = sel ? p.primary : (_hover ? p.text : p.muted);
+    final sel = selected;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            height: 42,
-            padding: const EdgeInsets.symmetric(horizontal: InnoSpace.md),
-            decoration: BoxDecoration(
-              color: sel ? p.surface : (_hover ? p.hover : Colors.transparent),
-              borderRadius: BorderRadius.circular(InnoRadius.control + 2),
-              boxShadow: sel ? p.softShadow : null,
-            ),
-            child: Row(children: [
-              Container(
-                width: 28,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: sel ? p.primarySurface : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: InnoIcon(widget.icon, size: 17, color: fg),
-              ),
-              const SizedBox(width: InnoSpace.sm + 2),
-              Text(widget.label,
-                  style: InnoType.label(sel ? p.text : fg).copyWith(
-                      fontWeight: sel ? FontWeight.w600 : FontWeight.w500)),
-            ]),
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: _Pressable(
+        onTap: onTap,
+        semantics: label,
+        builder: (hover, _) => AnimatedContainer(
+          duration: InnoMotionSpec.fast,
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: sel
+                ? InnoColors.primary
+                : (hover ? const Color(0x12FFFFFF) : Colors.transparent),
+            borderRadius: BorderRadius.circular(InnoRadius.control + 2),
           ),
+          child: Row(children: [
+            Container(
+              width: 28,
+              height: 28,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: sel ? const Color(0x2EFFFFFF) : const Color(0x0FFFFFFF),
+                borderRadius: BorderRadius.circular(7),
+              ),
+              child: InnoIcon(icon,
+                  size: 15,
+                  color: sel || hover ? Colors.white : InnoColors.onInkMuted),
+            ),
+            const SizedBox(width: 10),
+            Text(label,
+                style: InnoType.label(
+                        sel || hover ? Colors.white : InnoColors.onInkMuted)
+                    .copyWith(
+                        fontWeight: sel ? FontWeight.w600 : FontWeight.w500)),
+          ]),
         ),
       ),
     );
   }
 }
 
-/// A recent/saved device: avatar, name, ID, online state, connect action.
-class InnoPeerTile extends StatefulWidget {
+/// A recent device as a table row: avatar, name, ID, platform, status, connect.
+class InnoPeerTile extends StatelessWidget {
   final String name;
   final String id;
   final String platform;
@@ -795,78 +854,64 @@ class InnoPeerTile extends StatefulWidget {
   });
 
   @override
-  State<InnoPeerTile> createState() => _InnoPeerTileState();
-}
-
-class _InnoPeerTileState extends State<InnoPeerTile> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
     final p = InnoPalette.of(context);
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        onTap: widget.onSelect,
-        onDoubleTap: widget.onConnect,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.fromLTRB(
-              InnoSpace.md, InnoSpace.md, InnoSpace.sm, InnoSpace.md),
+    return GestureDetector(
+      onDoubleTap: onConnect,
+      child: _Pressable(
+        onTap: onSelect,
+        semantics: name,
+        builder: (hover, _) => AnimatedContainer(
+          duration: InnoMotionSpec.fast,
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: p.surface,
-            borderRadius: BorderRadius.circular(InnoRadius.card - 2),
-            border: p.dark ? Border.all(color: p.hairline) : null,
-            boxShadow: _hover ? p.liftShadow : p.softShadow,
+            color: hover ? p.hover : p.surface,
+            border: Border(bottom: BorderSide(color: p.hairline)),
           ),
-          transform: Matrix4.translationValues(0, _hover ? -2 : 0, 0),
           child: Row(children: [
-            Stack(clipBehavior: Clip.none, children: [
-              InnoAvatar(widget.name, size: 40),
-              Positioned(
-                right: -2,
-                bottom: -2,
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration:
-                      BoxDecoration(color: p.surface, shape: BoxShape.circle),
-                  child: InnoStatusDot(widget.online ? p.success : p.subtle,
-                      size: 9),
-                ),
-              ),
-            ]),
-            const SizedBox(width: InnoSpace.md),
+            InnoAvatar(name, size: 30),
+            const SizedBox(width: 10),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(widget.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: InnoType.labelStrong(p.text)),
-                  const SizedBox(height: 2),
-                  Text(
-                      widget.platform.isEmpty
-                          ? widget.id
-                          : '${widget.id}  ·  ${widget.platform}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: InnoType.support(p.muted)
-                          .copyWith(fontFeatures: InnoType.tabular)),
-                ],
-              ),
+              flex: 5,
+              child: Text(name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: InnoType.labelStrong(p.text)),
+            ),
+            Expanded(
+              flex: 3,
+              child: Text(id,
+                  style: InnoType.label(p.text).copyWith(
+                      fontFeatures: InnoType.tabular,
+                      fontWeight: FontWeight.w500)),
+            ),
+            Expanded(
+              flex: 2,
+              child: Text(platform.isEmpty ? '—' : platform,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: InnoType.label(p.muted)),
+            ),
+            SizedBox(
+              width: 86,
+              child: Row(children: [
+                InnoPulseDot(online ? p.success : p.subtle,
+                    size: 7, pulse: false),
+                const SizedBox(width: 6),
+                Text(online ? 'Online' : 'Offline',
+                    style: InnoType.support(online ? p.success : p.subtle)
+                        .copyWith(fontWeight: FontWeight.w600)),
+              ]),
             ),
             AnimatedOpacity(
-              duration: const Duration(milliseconds: 140),
-              opacity: _hover ? 1 : 0.0,
-              child: InnoIconButton(
-                  icon: 'arrow-right',
-                  tooltip: 'Connect',
-                  size: 30,
-                  onPressed: widget.onConnect),
+              duration: InnoMotionSpec.fast,
+              opacity: hover ? 1 : 0.0,
+              child: InnoSoftButton(
+                  label: 'Connect',
+                  height: 28,
+                  color: p.primary,
+                  onPressed: onConnect),
             ),
           ]),
         ),

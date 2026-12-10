@@ -222,7 +222,9 @@ pub fn apply() {
         ("enable-clipboard", "N"),
         ("enable-file-transfer", "N"),
         ("enable-audio", "N"),
-        ("enable-camera", "N"),
+        // Camera viewing is a separate connection the customer must accept in the request
+        // window ("wants to view this computer's camera"); refusing it outright broke the feature.
+        ("enable-camera", "Y"),
         ("enable-terminal", "N"),
         ("enable-tunnel", "N"),
         ("enable-remote-restart", "N"),

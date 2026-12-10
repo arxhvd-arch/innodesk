@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import 'inno_assets.dart';
+import 'inno_motion.dart';
 import 'inno_tokens.dart';
 import 'inno_widgets.dart';
 
@@ -17,7 +18,7 @@ class InnoPermission {
       this.key, this.icon, this.label, this.detail, this.enabled);
 }
 
-/// Permissions as a grid of toggle tiles.
+/// Permissions as rows with switches.
 class InnoPermissionGrid extends StatelessWidget {
   final List<InnoPermission> permissions;
   final bool canModify;
@@ -31,21 +32,102 @@ class InnoPermissionGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      children: permissions
-          .map((perm) => Padding(
-                padding: const EdgeInsets.only(bottom: InnoSpace.sm),
-                child: InnoChoiceTile(
-                  icon: perm.icon,
-                  label: perm.label,
-                  detail: perm.detail,
-                  selected: perm.enabled,
-                  enabled: canModify,
-                  checkmark: true,
-                  onCanvas: true,
-                  onTap: () => onToggle(perm.key, !perm.enabled),
-                ),
-              ))
-          .toList(),
+      children: [
+        for (var i = 0; i < permissions.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 7),
+            child: InnoEntrance(
+              delay: Duration(milliseconds: 120 + 50 * i),
+              offset: 8,
+              child: InnoChoiceTile(
+                icon: permissions[i].icon,
+                label: permissions[i].label,
+                detail: permissions[i].detail,
+                selected: permissions[i].enabled,
+                enabled: canModify,
+                checkmark: true,
+                onCanvas: true,
+                onTap: () =>
+                    onToggle(permissions[i].key, !permissions[i].enabled),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The verification banner: checking / verified staff / not verified.
+class _VerifyBanner extends StatelessWidget {
+  final InnoVerifyState verify;
+  final String name;
+  final String role;
+  const _VerifyBanner(
+      {required this.verify, required this.name, required this.role});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = InnoPalette.of(context);
+    final (Color c, String icon, String title, String detail) =
+        switch (verify) {
+      InnoVerifyState.verified => (
+          p.success,
+          'verified',
+          'Verified Innobrains staff',
+          'The Innobrains server confirmed ${name.isEmpty ? 'this person' : name}${role.isEmpty ? '' : ' ($role)'} is signed in and connecting to you.'
+        ),
+      InnoVerifyState.checking => (
+          p.primary,
+          'spinner',
+          'Checking with Innobrains',
+          'Confirming who is asking to connect…'
+        ),
+      InnoVerifyState.unavailable => (
+          p.warning,
+          'shield-warning',
+          'Could not verify',
+          'The Innobrains server could not be reached. Accept only if you are expecting this person.'
+        ),
+      InnoVerifyState.notVerified => (
+          p.warning,
+          'shield-warning',
+          'Not verified',
+          'Innobrains could not confirm who this is. Accept only if you are expecting them.'
+        ),
+    };
+    final fg = c == p.warning ? p.warningText : c;
+    Widget ic = InnoIcon(icon, size: 18, color: c);
+    if (verify == InnoVerifyState.checking) ic = InnoSpin(child: ic);
+    return AnimatedSwitcher(
+      duration: InnoMotionSpec.medium,
+      transitionBuilder: (child, a) => FadeTransition(
+        opacity: a,
+        child: SizeTransition(sizeFactor: a, axisAlignment: -1, child: child),
+      ),
+      child: Container(
+        key: ValueKey(verify),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          color: c.withOpacity(p.dark ? 0.12 : 0.07),
+          borderRadius: BorderRadius.circular(InnoRadius.control + 2),
+          border: Border.all(color: c.withOpacity(0.25)),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.only(top: 1), child: ic),
+          const SizedBox(width: 10),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: InnoType.labelStrong(fg)),
+              const SizedBox(height: 1),
+              Text(detail,
+                  style:
+                      InnoType.support(p.dark ? p.muted : fg.withOpacity(0.85))
+                          .copyWith(fontSize: 11.5)),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
 }
@@ -104,103 +186,86 @@ class InnoIncomingRequestView extends StatelessWidget {
     };
     return Container(
       color: p.background,
-      padding: const EdgeInsets.fromLTRB(
-          InnoSpace.lg, InnoSpace.lg, InnoSpace.lg, InnoSpace.md),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(
-                InnoSpace.lg, InnoSpace.lg, InnoSpace.lg, InnoSpace.md),
+          AnimatedContainer(
+            duration: InnoMotionSpec.slow,
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
             decoration: BoxDecoration(
               color: p.surface,
               borderRadius: BorderRadius.circular(InnoRadius.card),
-              border: verified
-                  ? Border.all(color: p.success.withOpacity(0.45), width: 1.4)
-                  : (p.dark ? Border.all(color: p.hairline) : null),
+              border: Border.all(
+                  color: verified ? p.success.withOpacity(0.5) : p.border,
+                  width: verified ? 1.4 : 1),
               boxShadow: p.softShadow,
             ),
             child: Column(children: [
-              Stack(clipBehavior: Clip.none, children: [
-                InnoCountdownAvatar(
-                    name: shownName,
-                    fraction: secondsLeft / totalSeconds,
-                    size: 48),
-                if (verified)
-                  Positioned(
-                    right: -2,
-                    bottom: -2,
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                          color: p.surface, shape: BoxShape.circle),
-                      child: InnoIcon('verified', size: 20, color: p.success),
-                    ),
-                  ),
-              ]),
-              const SizedBox(height: InnoSpace.sm),
+              Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    InnoCountdownAvatar(
+                        name: shownName,
+                        fraction: secondsLeft / totalSeconds,
+                        accent: verified ? p.success : null,
+                        size: 44),
+                    if (verified)
+                      Positioned(
+                        right: 9,
+                        bottom: 9,
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: 1),
+                          duration: const Duration(milliseconds: 650),
+                          curve: Curves.elasticOut,
+                          builder: (context, v, child) =>
+                              Transform.scale(scale: v, child: child),
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                                color: p.surface, shape: BoxShape.circle),
+                            child: InnoIcon('verified',
+                                size: 19, color: p.success),
+                          ),
+                        ),
+                      ),
+                  ]),
               Text(shownName,
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: InnoType.cardTitle(p.text).copyWith(fontSize: 16)),
+                  style: InnoType.cardTitle(p.text).copyWith(fontSize: 15)),
+              const SizedBox(height: 2),
               Text(
                   verified && verifiedRole.isNotEmpty
                       ? '$verifiedRole  ·  $verb'
                       : verb,
                   textAlign: TextAlign.center,
                   style: InnoType.support(p.muted)),
-              const SizedBox(height: InnoSpace.sm),
+              const SizedBox(height: 10),
+              _VerifyBanner(
+                  verify: verify, name: verifiedName, role: verifiedRole),
+              const SizedBox(height: 10),
               Wrap(
                 alignment: WrapAlignment.center,
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  switch (verify) {
-                    InnoVerifyState.verified => InnoChip(
-                        'Verified Innobrains staff',
-                        icon: 'verified',
-                        color: p.success),
-                    InnoVerifyState.checking => InnoChip(
-                        'Checking with Innobrains',
-                        icon: 'spinner',
-                        color: p.primary),
-                    InnoVerifyState.unavailable => InnoChip('Could not verify',
-                        icon: 'shield-warning', color: p.warning),
-                    InnoVerifyState.notVerified => InnoChip('Not verified',
-                        icon: 'shield-warning', color: p.warning),
-                  },
-                  InnoChip('ID $requesterId', color: p.muted),
+                  InnoChip('ID $requesterId', icon: 'desktop', color: p.muted),
                   InnoChip(receivedAt, icon: 'clock', color: p.muted),
                 ],
               ),
-              const SizedBox(height: InnoSpace.sm),
-              Text(
-                  switch (verify) {
-                    InnoVerifyState.verified =>
-                      'The Innobrains server confirmed this request comes from a signed-in staff member.',
-                    InnoVerifyState.checking =>
-                      'Confirming with the Innobrains server…',
-                    _ =>
-                      'Innobrains could not confirm who this is. Accept only if you are expecting them.',
-                  },
-                  textAlign: TextAlign.center,
-                  style: InnoType.support(switch (verify) {
-                    InnoVerifyState.verified => p.success,
-                    InnoVerifyState.checking => p.muted,
-                    _ => p.warning,
-                  })
-                      .copyWith(fontWeight: FontWeight.w600)),
             ]),
           ),
-          const SizedBox(height: InnoSpace.md),
+          const SizedBox(height: 12),
           Row(children: [
             Text('ALLOW', style: InnoType.overline(p.muted)),
             const Spacer(),
             Text('Screen view is always included',
                 style: InnoType.support(p.subtle).copyWith(fontSize: 11)),
           ]),
-          const SizedBox(height: InnoSpace.sm),
+          const SizedBox(height: 8),
           Expanded(
             child: SingleChildScrollView(
               child: InnoPermissionGrid(
@@ -209,24 +274,28 @@ class InnoIncomingRequestView extends StatelessWidget {
                   onToggle: onToggle),
             ),
           ),
-          const SizedBox(height: InnoSpace.xs),
+          const SizedBox(height: 6),
           Row(children: [
             Expanded(
               child: InnoSoftButton(
                   label: 'Decline',
+                  icon: 'close',
                   color: p.error,
-                  height: 44,
+                  height: 38,
                   onPressed: onReject),
             ),
             if (canAccept) ...[
               const SizedBox(width: InnoSpace.sm),
               Expanded(
                 child: InnoPrimaryButton(
-                    label: 'Accept', icon: 'check', onPressed: onAccept),
+                    label: 'Accept',
+                    icon: 'check',
+                    height: 38,
+                    onPressed: onAccept),
               ),
             ],
           ]),
-          const SizedBox(height: InnoSpace.sm),
+          const SizedBox(height: 8),
           Text('Declines automatically in $mm:$ss',
               textAlign: TextAlign.center,
               style: InnoType.support(p.subtle)
@@ -259,22 +328,25 @@ class InnoSessionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = InnoPalette.of(context);
     final c = ended ? p.muted : p.success;
-    return Container(
+    return AnimatedContainer(
+      duration: InnoMotionSpec.medium,
       margin: const EdgeInsets.only(bottom: InnoSpace.sm),
       padding: const EdgeInsets.all(InnoSpace.md),
       decoration: BoxDecoration(
-        color: c.withOpacity(p.dark ? 0.16 : 0.08),
+        color: p.surface,
         borderRadius: BorderRadius.circular(InnoRadius.card - 4),
+        border: Border.all(color: ended ? p.border : c.withOpacity(0.35)),
+        boxShadow: p.softShadow,
       ),
       child: Row(children: [
-        InnoAvatar(requesterName, size: 36),
+        InnoAvatar(requesterName, size: 38),
         const SizedBox(width: InnoSpace.md),
         Expanded(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              InnoStatusDot(c, size: 8, halo: !ended),
-              const SizedBox(width: 6),
+              InnoPulseDot(c, size: 7, pulse: !ended),
+              const SizedBox(width: 7),
               Text(ended ? 'Session ended' : 'Session active',
                   style: InnoType.labelStrong(p.text)),
               if (verified) ...[
@@ -282,7 +354,7 @@ class InnoSessionHeader extends StatelessWidget {
                 InnoChip('Verified staff', icon: 'verified', color: p.success),
               ],
             ]),
-            const SizedBox(height: 2),
+            const SizedBox(height: 3),
             Text('$requesterName  ·  $accessType',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
