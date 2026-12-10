@@ -5071,6 +5071,15 @@ impl Connection<'_> {
                         self.audio_enabled() && accepted,
                     );
                 }
+            } else if accepted && !self.audio_enabled() {
+                // InnoDesk: the customer accepted the call, so send their microphone for the
+                // call even though the "audio" permission (computer sound) is off by default.
+                // close_voice_call() returns to the permission's own setting.
+                if let Some(s) = self.server.upgrade() {
+                    s.write()
+                        .unwrap()
+                        .subscribe(super::audio_service::NAME, self.inner.clone(), true);
+                }
             }
         } else {
             log::warn!("Possible a voice call attack.");
@@ -5088,6 +5097,13 @@ impl Connection<'_> {
                     .unwrap()
                     .subscribe(super::audio_service::NAME, self.inner.clone(), false);
             }
+        } else if let Some(s) = self.server.upgrade() {
+            // InnoDesk: end the call-only microphone stream (see handle_voice_call).
+            s.write().unwrap().subscribe(
+                super::audio_service::NAME,
+                self.inner.clone(),
+                self.audio_enabled(),
+            );
         }
     }
 
