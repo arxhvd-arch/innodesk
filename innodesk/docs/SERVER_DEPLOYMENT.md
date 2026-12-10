@@ -31,6 +31,15 @@ The kit is in [`innodesk/server/`](../server/):
   - It leaves the server only inside a GPG-encrypted backup.
   - Losing it means rebuilding and redistributing every client.
 
+## Native install (no Docker)
+
+On a shared server whose firewall is managed by a hosting panel (for example aaPanel with UFW),
+installing Docker would add its own iptables rules. There, use
+[`native/install-native.sh`](../server/native/install-native.sh) instead. It installs the same
+official 1.1.16 binaries, verified by SHA-256, as sandboxed systemd services under a dedicated
+user, and opens the same four ports. The production server uses this method; see
+[DEPLOYMENT_RECORD.md](DEPLOYMENT_RECORD.md).
+
 ## Ports
 
 | Port | Proto | Service | Firewall |
