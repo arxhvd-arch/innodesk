@@ -59,8 +59,9 @@ if [ "$HAS_RELEASE" = 1 ]; then
   tar -xzf /tmp/innodesk-release.tgz -C "$SITE/public" --no-same-owner && rm -f /tmp/innodesk-release.tgz
 fi
 
-[ -f .env ] || { cp .env.example .env; "$PHP" artisan key:generate --force; }
 "$PHP" /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction --quiet
+[ -f .env ] || cp .env.example .env
+grep -q '^APP_KEY=base64:' .env || "$PHP" artisan key:generate --force
 mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache
 "$PHP" artisan config:cache >/dev/null
 "$PHP" artisan route:cache >/dev/null
@@ -71,7 +72,8 @@ mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/ca
 mkdir -p "$SITE/.well-known"
 [ -e public/.well-known ] || ln -s "$SITE/.well-known" public/.well-known
 
-chown -R www:www "$SITE"
+# .user.ini is aaPanel's (immutable); leave it as it is.
+find "$SITE" -mindepth 1 ! -name .user.ini -exec chown -h www:www {} +
 find "$SITE" -path "$SITE/vendor" -prune -o -type d -exec chmod 755 {} +
 chmod -R ug+rwX storage bootstrap/cache
 echo "deployed $(date -u +%FT%TZ)"

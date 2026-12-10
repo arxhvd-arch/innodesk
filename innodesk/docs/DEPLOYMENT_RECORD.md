@@ -50,3 +50,22 @@ rm /etc/systemd/system/innodesk-hbb{s,r}.service && systemctl daemon-reload
 ufw delete allow 21115/tcp; ufw delete allow 21116/tcp; ufw delete allow 21116/udp; ufw delete allow 21117/tcp
 # keep /opt/innodesk-server/data unless the server identity is to be destroyed
 ```
+
+## 2026-12-10: website (Laravel)
+
+- `innodesk.innobrains.pk` serves the Laravel site in [`innodesk/web`](../web/), deployed with
+  `bash innodesk/web/deploy.sh [--release <dir>]`.
+- The site root is `/www/wwwroot/innodesk.innobrains.pk`, and nginx serves its `public/` folder.
+- **Changed in aaPanel's nginx files:**
+  - The `root` line in `vhost/nginx/innodesk.innobrains.pk.conf` now points to `.../public`.
+  - The Laravel `try_files` rule was added to `vhost/rewrite/innodesk.innobrains.pk.conf`.
+  - Backups of both are in `/root/innodesk-deploy/*.bak-<time>`.
+- **Let's Encrypt:** `public/.well-known` is a symlink to `../.well-known`, so aaPanel renewals keep
+  working (tested).
+- **Staff page:** `/staff/` uses HTTP basic auth, configured in
+  `vhost/nginx/extension/innodesk.innobrains.pk/innodesk-site.conf`. The user is `innobrains` and
+  the password hash is in `vhost/nginx/innodesk-staff.htpasswd`. The staff page is a static file
+  rendered by `php artisan site:staff-page`.
+- **No database:** the site uses no database, sessions or cookies.
+- **Backups:** each deploy archives the previous site to `/www/backup/innodesk-site/`, keeping the
+  last 10.
