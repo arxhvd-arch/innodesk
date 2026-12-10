@@ -1,0 +1,55 @@
+// InnoDesk website: mobile menu, dropdown menus (click/keyboard), product tabs.
+(function () {
+  var toggle = document.querySelector('.menu-toggle');
+  var nav = document.getElementById('nav');
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  document.querySelectorAll('.nav-item.has-menu > .nav-link').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var item = btn.parentElement;
+      var open = !item.classList.contains('open');
+      document.querySelectorAll('.nav-item.open').forEach(function (o) {
+        o.classList.remove('open');
+        o.querySelector('.nav-link').setAttribute('aria-expanded', 'false');
+      });
+      item.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.nav-item')) {
+      document.querySelectorAll('.nav-item.open').forEach(function (o) { o.classList.remove('open'); });
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.nav-item.open').forEach(function (o) { o.classList.remove('open'); });
+    }
+  });
+
+  document.querySelectorAll('[data-tabs]').forEach(function (root) {
+    var tabs = root.querySelectorAll('[role="tab"]');
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(i); });
+      tab.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { select((i + 1) % tabs.length); tabs[(i + 1) % tabs.length].focus(); }
+        if (e.key === 'ArrowLeft') { var j = (i - 1 + tabs.length) % tabs.length; select(j); tabs[j].focus(); }
+      });
+    });
+    function select(idx) {
+      tabs.forEach(function (t, k) {
+        var on = k === idx;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+    }
+  });
+})();
