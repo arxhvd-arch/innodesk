@@ -6,7 +6,7 @@
     'name' => 'InnoDesk Quick Support',
     'applicationCategory' => 'BusinessApplication',
     'applicationSubCategory' => 'Remote support',
-    'operatingSystem' => 'Windows 10, Windows 11',
+    'operatingSystem' => $s['has_mac'] ? 'Windows 10, Windows 11, macOS 11+' : 'Windows 10, Windows 11',
     'softwareVersion' => $s['version'],
     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'PKR'],
     'downloadUrl' => $s['url'].'/download',

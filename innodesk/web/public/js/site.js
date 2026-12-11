@@ -59,12 +59,29 @@
   document.querySelectorAll('a[data-dl-size]').forEach(function (a) {
     a.addEventListener('click', function () {
       var box = a.parentElement.querySelector('.dl-status');
+      if (!box) box = a.closest('.dl-option') && a.closest('.dl-option').querySelector('.dl-status');
       if (!box) return;
       box.hidden = false;
       var msg = box.querySelector('[data-dl-msg]');
-      if (msg) msg.textContent = 'InnoDesk Quick Support, ' + a.getAttribute('data-dl-size') + '.';
+      if (msg) msg.textContent = (a.getAttribute('data-dl-name') || 'InnoDesk Quick Support') + ', ' + a.getAttribute('data-dl-size') + '.';
       a.classList.add('is-started');
       a.lastChild.textContent = ' Downloading…';
     });
   });
+})();
+
+// Download page: an iPad reports a Mac user agent. Treat a touch "Mac" as a tablet: explain that
+// Quick Support runs on the computer that needs help, and do not push the Mac download.
+(function () {
+  var main = document.querySelector('.dl-main[data-platform="mac"]');
+  if (!main || !(navigator.maxTouchPoints > 1)) return;
+  var phone = main.querySelector('.dl-phone');
+  if (phone) phone.hidden = false;
+  main.querySelectorAll('.dl-option.is-main').forEach(function (o) {
+    o.classList.replace('is-main', 'is-alt');
+    var b = o.querySelector('.btn');
+    if (b) { b.classList.remove('btn-primary', 'btn-xl'); b.classList.add('btn-outline', 'btn-lg'); }
+  });
+  var other = main.querySelector('.dl-other');
+  if (other) other.hidden = true;
 })();

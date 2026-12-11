@@ -84,7 +84,7 @@
   <div class="wrap">
     <span class="pill-new">FREE</span>
     <span>InnoDesk Quick Support is free for every Innobrains customer.</span>
-    <a href="{{ route('download') }}">Download for Windows <span aria-hidden="true">→</span></a>
+    <a href="{{ route('download') }}">Download Quick Support <span aria-hidden="true">→</span></a>
   </div>
 </div>
 

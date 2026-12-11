@@ -12,12 +12,33 @@ class SiteController extends Controller
         return view("pages.$name", ['page' => $this->meta($name)]);
     }
 
-    public function download()
+    public function download(\Illuminate\Http\Request $request)
     {
-        return view('pages.download', [
-            'page' => $this->meta('download'),
-            'release' => self::release(public_path('downloads/latest.json')),
-        ]);
+        return response()
+            ->view('pages.download', [
+                'page' => $this->meta('download'),
+                'release' => self::release(public_path('downloads/latest.json')),
+                'platform' => self::platform((string) $request->userAgent()),
+            ])
+            // The page offers the visitor's own platform first.
+            ->header('Vary', 'User-Agent');
+    }
+
+    /**
+     * Visitor's platform from the User-Agent (the page's script refines iPad, which reports a Mac
+     * user agent). Only used to order the downloads; nothing is stored.
+     */
+    public static function platform(string $ua): string
+    {
+        return match (true) {
+            str_contains($ua, 'Windows NT') => 'windows',
+            str_contains($ua, 'Android') => 'android',
+            (bool) preg_match('/iPhone|iPad|iPod/', $ua) => 'ios',
+            str_contains($ua, 'CrOS') => 'chromeos',
+            (bool) preg_match('/Macintosh|Mac OS X/', $ua) => 'mac',
+            str_contains($ua, 'Linux') => 'linux',
+            default => 'other',
+        };
     }
 
     public function product(string $slug)
@@ -72,7 +93,7 @@ class SiteController extends Controller
         $s = config('site');
         $b = $s['url'];
         $md = "# {$s['name']}\n\n> {$s['name']} is the remote support tool of {$s['company']} (Pakistan). "
-            ."Customers run InnoDesk Quick Support on Windows, share a 9-digit ID with an Innobrains technician, "
+            ."Customers run InnoDesk Quick Support on ".(config('site.has_mac') ? 'Windows or a Mac' : 'Windows').", share a 9-digit ID with an Innobrains technician, "
             ."and approve the session. Sessions are encrypted end to end and run over Innobrains' private server. "
             ."InnoDesk is based on the open-source RustDesk (AGPL-3.0).\n\n"
             ."Support contact: {$s['phone_display']} (phone and WhatsApp). Platform: {$s['platform']}.\n\n"
@@ -98,7 +119,7 @@ class SiteController extends Controller
             ."{$s['name']} ({$s['tagline']}) is the remote support application of {$s['company']}, a Pakistani software company "
             ."that makes AgroPOS, MediPOS, BooksPOS, MartPOS and EduBrains.\n\n"
             ."## Editions\n\n"
-            ."- InnoDesk Quick Support: for customers. Runs on Windows without installation, needs no account, can only receive "
+            ."- InnoDesk Quick Support: for customers. Runs on ".(config('site.has_mac') ? 'Windows and macOS' : 'Windows')." without installation, needs no account, can only receive "
             ."support (it cannot connect to other computers). Download: {$s['url']}/download\n"
             ."- InnoDesk Support: for Innobrains technicians only.\n\n"
             ."## How a session works\n\n"

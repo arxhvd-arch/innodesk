@@ -19,6 +19,10 @@ FILES = {
     "InnoDesk-Support-x64.exe": ("releases", "support-exe"),
     "InnoDesk-Support-x64.msi": ("releases", "support-msi"),
 }
+# Included when present (the macOS build is a separate workflow).
+OPTIONAL = {
+    "InnoDesk-QuickSupport-macOS.dmg": ("downloads", "quick-mac"),
+}
 
 
 def sha256(p: Path) -> str:
@@ -38,9 +42,12 @@ def main():
     a = ap.parse_args()
     src, out = Path(a.release), Path(a.out)
     manifests = {}
-    for name, (folder, key) in FILES.items():
+    for name, (folder, key) in {**FILES, **OPTIONAL}.items():
         found = list(src.rglob(name))
         if not found:
+            if name in OPTIONAL:
+                print(f"{name:32} (not in this release)")
+                continue
             raise SystemExit(f"{name} not found under {src}")
         dst = out / folder / name
         dst.parent.mkdir(parents=True, exist_ok=True)

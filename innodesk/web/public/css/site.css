@@ -416,3 +416,17 @@ main > .section:last-child { padding-bottom: 180px; }
 .spinner { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--primary-100); border-top-color: var(--primary); animation: spin 0.9s linear infinite; margin-top: 2px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn.is-started { opacity: .85; }
+
+/* Download page: the visitor's platform first, the others as secondary buttons. */
+.dl-option { margin-top: 18px; }
+.dl-option.is-alt { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.dl-option .btn svg { width: 20px; height: 20px; }
+.dl-req { display: block; margin-top: 8px; font-size: 13.5px; }
+.dl-option.is-alt .dl-req { display: inline; margin: 0; }
+.dl-other { margin: 22px 0 0; font-size: 14px; font-weight: 600; }
+.dl-other[hidden] { display: none; }
+.dl-phone { margin-top: 16px; }
+.dl-phone[hidden], .dl-help[hidden] { display: none; }
+.dl-share { display: inline-block; margin-top: 8px; font-weight: 600; }
+.dl-unsupported { margin-top: 14px; }
+.dl-help + .dl-help { margin-top: 12px; }

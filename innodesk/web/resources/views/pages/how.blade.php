@@ -7,7 +7,7 @@
     'name' => 'How to get remote support from Innobrains with InnoDesk',
     'description' => $page['description'],
     'totalTime' => 'PT5M',
-    'tool' => [['@type' => 'HowToTool', 'name' => 'InnoDesk Quick Support for Windows']],
+    'tool' => [['@type' => 'HowToTool', 'name' => 'InnoDesk Quick Support']],
     'step' => [
       ['@type' => 'HowToStep', 'position' => 1, 'name' => 'Download and open Quick Support', 'text' => 'Download InnoDesk Quick Support from innodesk.innobrains.pk/download and open it. Nothing is installed.', 'url' => $s['url'].'/how-it-works#step-1'],
       ['@type' => 'HowToStep', 'position' => 2, 'name' => 'Contact Innobrains and share your ID', 'text' => 'Call or WhatsApp Innobrains on '.$s['phone_display'].' and read out the 9-digit support ID shown in Quick Support.', 'url' => $s['url'].'/how-it-works#step-2'],

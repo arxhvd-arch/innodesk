@@ -4,6 +4,17 @@
 // products, FAQ. Used by the Blade views, JSON-LD, sitemap.xml, llms.txt and llms-full.txt.
 // Only factual statements about InnoDesk belong here: no invented statistics or testimonials.
 
+// Current Quick Support release (written by tools/release_manifest.py). Read when the config is
+// cached, which deploy.sh does after placing a release, so the copy below follows what is
+// actually downloadable (for example, Mac is only mentioned once a Mac build is published).
+$release = (static function () {
+    $f = dirname(__DIR__).'/public/downloads/latest.json';
+
+    return is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
+})();
+$hasMac = isset($release['files']['quick-mac']);
+$platforms = $hasMac ? 'Windows 10 and 11 (64-bit) and macOS 11 or later' : 'Windows 10 and Windows 11 (64-bit)';
+
 return [
     'name' => 'InnoDesk',
     'tagline' => 'Remote Support. Simplified.',
@@ -14,14 +25,9 @@ return [
     'phone_display' => '0312 6525394',
     'phone_e164' => '+923126525394',
     'whatsapp' => 'https://wa.me/923126525394',
-    // Current Quick Support release (written by tools/release_manifest.py). Read when the config is
-    // cached, which deploy.sh does after placing a release.
-    'version' => (static function () {
-        $f = dirname(__DIR__).'/public/downloads/latest.json';
-        $v = is_file($f) ? (json_decode((string) file_get_contents($f), true)['version'] ?? null) : null;
-
-        return is_string($v) && preg_match('/^\d+\.\d+\.\d+$/', $v) ? $v : '1.0.0';
-    })(),
+    'version' => is_string($release['version'] ?? null) && preg_match('/^\d+\.\d+\.\d+$/', $release['version'])
+        ? $release['version'] : '1.0.0',
+    'has_mac' => $hasMac,
     // Authenticator (TOTP) for staff sign-in: optional per user unless this is true.
     'require_2fa' => (bool) env('INNODESK_REQUIRE_2FA', false),
     // Staff downloads: let nginx send the file (internal location /_innodesk_releases/).
@@ -30,7 +36,7 @@ return [
     'x_accel' => (bool) env('INNODESK_X_ACCEL', false),
     // Public installers are served through Cloudflare's cache (download.innobrains.pk, proxied).
     'download_host' => rtrim(env('DOWNLOAD_HOST', 'https://download.innobrains.pk'), '/'),
-    'platform' => 'Windows 10 and Windows 11 (64-bit)',
+    'platform' => $platforms,
 
     'nav' => [
         ['label' => 'Product', 'children' => [
@@ -56,8 +62,8 @@ return [
             'Download Quick Support, share your 9-digit ID, approve the request. How a remote support session with Innobrains works, step by step.', '0.9'],
         'security' => ['/security', 'Security and Privacy: Your Approval, Every Session | InnoDesk',
             'Every InnoDesk session needs your approval, is encrypted end to end and runs on the private Innobrains server. Permissions and data handling explained.', '0.9'],
-        'download' => ['/download', 'Download InnoDesk Quick Support for Windows | Innobrains',
-            'Download InnoDesk Quick Support for Windows 10 and 11. No installation, no account. Get remote help from Innobrains Technologies in minutes.', '1.0'],
+        'download' => ['/download', 'Download InnoDesk Quick Support for '.($hasMac ? 'Windows and Mac' : 'Windows').' | Innobrains',
+            'Download InnoDesk Quick Support for '.($hasMac ? 'Windows 10 and 11 or macOS' : 'Windows 10 and 11').'. No installation, no account. Get remote help from Innobrains Technologies in minutes.', '1.0'],
         'products' => ['/products', 'Remote Support for Innobrains Software | InnoDesk',
             'Remote support for AgroPOS, MediPOS, BooksPOS, MartPOS and EduBrains, delivered by Innobrains technicians with InnoDesk.', '0.8'],
         'support' => ['/support', 'Contact Innobrains Support: Phone and WhatsApp | InnoDesk',
@@ -88,14 +94,16 @@ return [
 
     'faq' => [
         ['Is InnoDesk free?', 'Yes. InnoDesk Quick Support is free for Innobrains customers. It is how our technicians help you remotely with Innobrains software.'],
-        ['Do I need to install InnoDesk?', 'No. Quick Support is a single program for Windows 10 and 11. Open it and it is ready; there is nothing to install and no account to create.'],
+        ['Do I need to install InnoDesk?', 'No. Quick Support is a single program'.($hasMac ? ' for Windows 10 and 11 and for macOS' : ' for Windows 10 and 11').'. Open it and it is ready; there is nothing to install and no account to create.'],
         ['Can someone connect to my computer without my permission?', 'No. Every session needs your approval on the request window. Your device ID alone does not let anyone connect. A request that you do not answer is declined automatically after 60 seconds.'],
         ['What can the technician do once connected?', 'Only what you allow. Mouse and keyboard control, clipboard, file transfer and audio are separate permissions. Clipboard, file transfer and audio start switched off, and you can change any permission during the session.'],
         ['How do I end a session?', 'Click Disconnect in the session window that stays on your screen, or close InnoDesk. Closing Quick Support also stops your computer from accepting new requests.'],
         ['Is the connection secure?', 'Yes. Sessions are encrypted end to end using the open-source RustDesk technology InnoDesk is built on, and they run over the private Innobrains server rather than a public service.'],
         ['Why does Windows show "Windows protected your PC"?', 'This version of InnoDesk is not yet code-signed, so Windows SmartScreen does not recognise the publisher. Make sure you downloaded it from innodesk.innobrains.pk, click More info, then Run anyway. The download page lists the SHA-256 checksum of each file.'],
         ['Does InnoDesk work on slow or mobile internet?', 'InnoDesk connects directly between the two computers when the network allows it and through the Innobrains relay when it does not, adjusting image quality to the connection.'],
-        ['Which computers are supported?', 'Windows 10 and Windows 11, 64-bit.'],
+        ['Which computers are supported?', $hasMac
+            ? 'Windows 10 and Windows 11 (64-bit), and Macs with macOS 11 or later, Intel or Apple silicon. On a Mac, allow Screen Recording and Accessibility for InnoDesk Quick Support when macOS asks.'
+            : 'Windows 10 and Windows 11, 64-bit.'],
         ['Is InnoDesk open source?', 'InnoDesk is a modified version of RustDesk and is distributed under the GNU Affero General Public License v3. The source code is available from Innobrains on request.'],
     ],
 ];
