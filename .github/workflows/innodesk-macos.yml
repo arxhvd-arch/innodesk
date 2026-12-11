@@ -75,15 +75,26 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Install build runtime
+      # No Homebrew: it no longer has bottles for Intel macOS 26 and compiles LLVM and ~10
+      # dependencies from source (over an hour). Xcode's own libclang serves bindgen, and the
+      # DMG is made with hdiutil.
+      - name: Toolchain from Xcode
         run: |
-          brew install llvm create-dmg
-          if command -v pkg-config &>/dev/null; then echo "pkg-config present"; else brew install pkg-config; fi
+          LIB=""
+          for d in "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" \
+                   "/Library/Developer/CommandLineTools/usr/lib"; do
+            if [ -f "$d/libclang.dylib" ]; then LIB="$d"; break; fi
+          done
+          test -n "$LIB" || { echo "::error::libclang.dylib not found"; exit 1; }
+          echo "LIBCLANG_PATH=$LIB" >> "$GITHUB_ENV"
+          echo "HOMEBREW_NO_AUTO_UPDATE=1" >> "$GITHUB_ENV"
+          echo "libclang: $LIB"; clang --version | head -1; cmake --version | head -1
+          command -v pkg-config || command -v pkgconf || echo "pkg-config: not installed"
 
       - name: Install NASM
         run: |
           # NASM 2.16.x, as upstream (NASM 3.x is incompatible with aom and friends).
-          wget https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/macosx/nasm-2.16.03-macosx.zip
+          curl -fsSLO https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/macosx/nasm-2.16.03-macosx.zip
           echo "0d29bcd8a5fc617333f4549c7c1f93d1866a4a0915c40359e0a8585bb1a5aa75  nasm-2.16.03-macosx.zip" | shasum -a 256 -c -
           unzip nasm-2.16.03-macosx.zip
           sudo cp nasm-2.16.03/nasm /usr/local/bin/nasm
@@ -181,10 +192,10 @@ jobs:
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep --strict "$APP"
           "$APP/Contents/MacOS/RustDesk" --version || true
-          create-dmg --volname "${APP_NAME}" --window-size 640 360 --icon-size 100 \
-            --icon "${APP_NAME}.app" 170 170 --hide-extension "${APP_NAME}.app" \
-            --app-drop-link 470 170 "InnoDesk-QuickSupport-macOS.dmg" "dist/" \
-            || test -f "InnoDesk-QuickSupport-macOS.dmg"
+          # DMG: the app plus an Applications shortcut to drag it onto.
+          ln -s /Applications dist/Applications
+          hdiutil create -volname "${APP_NAME}" -srcfolder dist -ov -format UDZO \
+            "InnoDesk-QuickSupport-macOS.dmg"
           shasum -a 256 InnoDesk-QuickSupport-macOS.dmg | tee SHA256SUMS.txt
           ls -la InnoDesk-QuickSupport-macOS.dmg
 
