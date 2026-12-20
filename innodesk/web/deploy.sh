@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy the InnoDesk Laravel website to innodesk.innobrains.pk (aaPanel site on 194.233.64.22).
+# Deploy the InnoDesk Laravel website to innodesk.innobrains.pk (an aaPanel site; SSH host alias via --host).
 #
 #   bash innodesk/web/deploy.sh [--release <dir-with-installers>] [--host agropos]
 #

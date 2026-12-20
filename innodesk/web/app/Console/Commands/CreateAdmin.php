@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
-/** php artisan innodesk:create-admin admin@innobrains.pk "Innobrains Admin" */
+/** php artisan innodesk:create-admin admin@example.com "Admin Name" */
 class CreateAdmin extends Command
 {
     protected $signature = 'innodesk:create-admin {email} {name}';
