@@ -21,6 +21,10 @@ on:
         description: "Website to download from"
         type: string
         default: "https://innodesk.innobrains.pk"
+      run_id:
+        description: "Test the DMG from this build run instead of the website (optional)"
+        type: string
+        default: ""
       hold_minutes:
         description: "Keep the app open this many minutes after the checks (0-30)"
         type: number
@@ -28,6 +32,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # run_id: download the DMG artifact of a build run
 
 jobs:
   smoke:
@@ -40,6 +45,7 @@ jobs:
     timeout-minutes: 45
     env:
       SITE: ${{ inputs.site }}
+      RUN_ID: ${{ inputs.run_id }}
       APP: "/Applications/InnoDesk Quick Support.app"
       BUNDLE_ID: "pk.innobrains.innodesk.quicksupport"
       MAC_UA: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
@@ -49,7 +55,21 @@ jobs:
           sw_vers; uname -m; sysctl -n machdep.cpu.brand_string
           mkdir -p out/shots
 
+      - name: DMG from a build run
+        if: ${{ inputs.run_id != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -p 'InnoDesk-QuickSupport-macOS-*' -D build
+          find build -type f
+          cp "$(find build -name 'InnoDesk-QuickSupport-macOS.dmg' | head -1)" app.dmg
+          (cd "$(dirname "$(find build -name SHA256SUMS.txt | head -1)")" && cp "$OLDPWD/app.dmg" InnoDesk-QuickSupport-macOS.dmg && shasum -a 256 -c SHA256SUMS.txt)
+          # Expected version: the one the website publishes.
+          curl -fsS "$SITE/downloads/latest.json" | python3 -c 'import json,sys;print("VER="+json.load(sys.stdin)["version"])' >> "$GITHUB_ENV"
+
       - name: Download page offers the Mac build to a Mac visitor
+        if: ${{ inputs.run_id == '' }}
         run: |
           set -euo pipefail
           curl -fsS -A "$MAC_UA" "$SITE/download" -o download.html
@@ -61,6 +81,7 @@ jobs:
           echo "URL=$URL" >> "$GITHUB_ENV"
 
       - name: Download the DMG and check the published SHA-256
+        if: ${{ inputs.run_id == '' }}
         run: |
           set -euo pipefail
           curl -fsS "$SITE/downloads/latest.json" -o latest.json

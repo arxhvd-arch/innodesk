@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher_string.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../common.dart';
 import '../common/formatter/id_formatter.dart';
@@ -282,7 +283,7 @@ class _InnoSupportLiveHomeState extends State<InnoSupportLiveHome> {
 }
 
 /// Quick Support home. [childKey] lets upstream size the fixed window to the content.
-class InnoQuickSupportLiveHome extends StatelessWidget {
+class InnoQuickSupportLiveHome extends StatefulWidget {
   final Key childKey;
   final Widget? notices;
   final VoidCallback onLayoutChanged;
@@ -293,41 +294,80 @@ class InnoQuickSupportLiveHome extends StatelessWidget {
       this.notices});
 
   @override
+  State<InnoQuickSupportLiveHome> createState() =>
+      _InnoQuickSupportLiveHomeState();
+}
+
+class _InnoQuickSupportLiveHomeState extends State<InnoQuickSupportLiveHome> {
+  bool _fitting = false;
+
+  /// Upstream sizes the fixed window to the measured content plus its allowance for the title
+  /// bar. On macOS the window still came out about 30 px short, cutting off the Close button
+  /// (seen on the GitHub macOS runners), so whenever the content overflows the window, the
+  /// window grows by the overflow. A window that already fits (Windows) is left alone.
+  bool _onMetrics(ScrollMetricsNotification n) {
+    final overflow = n.metrics.maxScrollExtent;
+    if (overflow >= 1 && !_fitting && isInHomePage()) {
+      _fitting = true;
+      () async {
+        try {
+          final size = await windowManager.getSize();
+          final height = size.height + overflow.ceilToDouble();
+          if (height <= 1000) {
+            await windowManager.setSize(Size(size.width, height));
+          }
+        } catch (_) {
+          // Sizing is cosmetic; the content still scrolls.
+        } finally {
+          _fitting = false;
+        }
+      }();
+    }
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final childKey = widget.childKey;
+    final onLayoutChanged = widget.onLayoutChanged;
+    final notices = widget.notices;
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Consumer<ServerModel>(builder: (context, model, _) {
         return InnoStatusBuilder(builder: (context, state) {
           WidgetsBinding.instance
               .addPostFrameCallback((_) => onLayoutChanged());
-          return SingleChildScrollView(
-            child: Column(
-              key: childKey,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                InnoQuickSupportView(
-                  id: model.serverId.text,
-                  state: state,
-                  onCopyId: () =>
-                      _copy(model.serverId.text.replaceAll(' ', ''), 'ID'),
-                  version: InnoInfo.version,
-                  phone: InnoInfo.supportPhone,
-                  onCall: InnoInfo.callUrl == null
-                      ? null
-                      : () => launchUrlString(InnoInfo.callUrl!),
-                  onWhatsApp: InnoInfo.whatsAppUrl == null
-                      ? null
-                      : () => launchUrlString(InnoInfo.whatsAppUrl!,
-                          mode: LaunchMode.externalApplication),
-                  onQuit: () {
-                    SystemNavigator.pop();
-                    // https://github.com/flutter/flutter/issues/66631
-                    if (Platform.isWindows) exit(0);
-                  },
-                  notices: notices,
-                  footer: const InnoLicenceLink(),
-                ),
-              ],
+          return NotificationListener<ScrollMetricsNotification>(
+            onNotification: _onMetrics,
+            child: SingleChildScrollView(
+              child: Column(
+                key: childKey,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  InnoQuickSupportView(
+                    id: model.serverId.text,
+                    state: state,
+                    onCopyId: () =>
+                        _copy(model.serverId.text.replaceAll(' ', ''), 'ID'),
+                    version: InnoInfo.version,
+                    phone: InnoInfo.supportPhone,
+                    onCall: InnoInfo.callUrl == null
+                        ? null
+                        : () => launchUrlString(InnoInfo.callUrl!),
+                    onWhatsApp: InnoInfo.whatsAppUrl == null
+                        ? null
+                        : () => launchUrlString(InnoInfo.whatsAppUrl!,
+                            mode: LaunchMode.externalApplication),
+                    onQuit: () {
+                      SystemNavigator.pop();
+                      // https://github.com/flutter/flutter/issues/66631
+                      if (Platform.isWindows) exit(0);
+                    },
+                    notices: notices,
+                    footer: const InnoLicenceLink(),
+                  ),
+                ],
+              ),
             ),
           );
         });
