@@ -56,7 +56,7 @@ jobs:
           # The primary (first) download link on the page must be the DMG.
           FIRST=$(grep -oE 'href="[^"]+\.(dmg|exe|msi)(\?[^"]*)?"' download.html | head -1 | sed -E 's/^href="|"$//g; s/&amp;/\&/g')
           echo "primary download for a Mac: $FIRST"
-          case "$FIRST" in *.dmg) ;; *) echo "::error::Mac visitor is not offered the DMG first"; exit 1;; esac
+          case "${FIRST%%\?*}" in *.dmg) ;; *) echo "::error::Mac visitor is not offered the DMG first"; exit 1;; esac
           case "$FIRST" in http*) URL="$FIRST";; *) URL="$SITE$FIRST";; esac
           echo "URL=$URL" >> "$GITHUB_ENV"
 
