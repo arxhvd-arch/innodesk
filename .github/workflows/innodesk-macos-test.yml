@@ -1,0 +1,179 @@
+# InnoDesk Quick Support - macOS smoke test of the published DMG.
+#
+# Downloads the DMG exactly as a Mac visitor would (the download page with a Mac User-Agent),
+# checks it against the published SHA-256, installs it, opens it and records screenshots and
+# logs. Runs on an Intel Mac and on an Apple silicon Mac (the x86_64 app runs there through
+# Rosetta 2). Nothing is built here.
+#
+# Screen Recording / Accessibility / Microphone are granted to the app in the runner's TCC
+# database, as a customer would grant them in System Settings. Without them macOS shows its
+# permission prompts instead.
+#
+# Manual trigger only. hold_minutes keeps the app running (with a screenshot every minute) so a
+# technician can try a real connection to the ID shown in the log.
+
+name: InnoDesk macOS smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "Website to download from"
+        type: string
+        default: "https://innodesk.innobrains.pk"
+      hold_minutes:
+        description: "Keep the app open this many minutes after the checks (0-30)"
+        type: number
+        default: 0
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26-intel, macos-15]   # macos-15 = Apple silicon (arm64)
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      SITE: ${{ inputs.site }}
+      APP: "/Applications/InnoDesk Quick Support.app"
+      BUNDLE_ID: "pk.innobrains.innodesk.quicksupport"
+      MAC_UA: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
+    steps:
+      - name: Machine
+        run: |
+          sw_vers; uname -m; sysctl -n machdep.cpu.brand_string
+          mkdir -p out/shots
+
+      - name: Download page offers the Mac build to a Mac visitor
+        run: |
+          set -euo pipefail
+          curl -fsS -A "$MAC_UA" "$SITE/download" -o download.html
+          # The primary (first) download link on the page must be the DMG.
+          FIRST=$(grep -oE 'href="[^"]+\.(dmg|exe|msi)(\?[^"]*)?"' download.html | head -1 | sed -E 's/^href="|"$//g; s/&amp;/\&/g')
+          echo "primary download for a Mac: $FIRST"
+          case "$FIRST" in *.dmg) ;; *) echo "::error::Mac visitor is not offered the DMG first"; exit 1;; esac
+          case "$FIRST" in http*) URL="$FIRST";; *) URL="$SITE$FIRST";; esac
+          echo "URL=$URL" >> "$GITHUB_ENV"
+
+      - name: Download the DMG and check the published SHA-256
+        run: |
+          set -euo pipefail
+          curl -fsS "$SITE/downloads/latest.json" -o latest.json
+          SHA=$(python3 -c 'import json;print(json.load(open("latest.json"))["files"]["quick-mac"]["sha256"])')
+          VER=$(python3 -c 'import json;print(json.load(open("latest.json"))["version"])')
+          curl -fsSL -w 'downloaded %{size_download} bytes at %{speed_download} B/s\n' "$URL" -o app.dmg
+          echo "$SHA  app.dmg" | shasum -a 256 -c -
+          echo "VER=$VER" >> "$GITHUB_ENV"
+
+      - name: Rosetta 2 (Apple silicon only)
+        run: |
+          if [ "$(uname -m)" = arm64 ]; then
+            /usr/bin/pgrep -q oahd || sudo softwareupdate --install-rosetta --agree-to-license
+            arch -x86_64 /usr/bin/true && echo "Rosetta 2 works"
+          else
+            echo "Intel Mac: not needed"
+          fi
+
+      - name: Install from the DMG (drag to Applications)
+        run: |
+          set -euo pipefail
+          hdiutil attach app.dmg -nobrowse -mountpoint /Volumes/InnoQS
+          ls -la /Volumes/InnoQS
+          test -L /Volumes/InnoQS/Applications || { echo "::error::no Applications shortcut in the DMG"; exit 1; }
+          cp -R "/Volumes/InnoQS/InnoDesk Quick Support.app" /Applications/
+          hdiutil detach /Volumes/InnoQS
+
+      - name: Bundle checks
+        run: |
+          set -euo pipefail
+          PL="$APP/Contents/Info.plist"
+          for k in CFBundleName CFBundleDisplayName CFBundleIdentifier CFBundleShortVersionString LSMinimumSystemVersion NSHumanReadableCopyright; do
+            printf '%-28s %s\n' "$k" "$(/usr/libexec/PlistBuddy -c "Print :$k" "$PL" 2>/dev/null || echo '(missing)')"
+          done
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PL")" = "$BUNDLE_ID"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PL")" = "$VER"
+          EXE="$APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$PL")"
+          lipo -archs "$EXE"
+          codesign --verify --deep --strict "$APP" && echo "signature: valid (ad hoc)"
+          codesign -dv "$APP" 2>&1 | grep -E 'Identifier|Signature|TeamIdentifier' || true
+          # Expected to be rejected until the app is signed with an Apple Developer ID.
+          spctl --assess --type execute -vv "$APP" 2>&1 || echo "(Gatekeeper: not notarized, as expected)"
+          ls "$APP/Contents/Resources/AppIcon.icns"
+          echo "EXE=$EXE" >> "$GITHUB_ENV"
+
+      - name: Grant Screen Recording, Accessibility, Microphone and Camera (as a customer would)
+        run: |
+          now=$(date +%s)
+          grant() { # db service
+            sudo sqlite3 "$1" "INSERT OR REPLACE INTO access VALUES('$2','$BUNDLE_ID',0,2,3,1,NULL,NULL,0,'UNUSED',NULL,0,$now,NULL,NULL,'UNUSED',$now);" \
+              && echo "granted $2" || echo "::warning::could not grant $2"
+          }
+          SYS="/Library/Application Support/com.apple.TCC/TCC.db"
+          USR="$HOME/Library/Application Support/com.apple.TCC/TCC.db"
+          grant "$SYS" kTCCServiceScreenCapture
+          grant "$SYS" kTCCServiceAccessibility
+          grant "$SYS" kTCCServicePostEvent
+          grant "$USR" kTCCServiceMicrophone
+          grant "$USR" kTCCServiceCamera
+
+      - name: Open the app
+        run: |
+          set -euo pipefail
+          open "$APP"
+          for i in $(seq 1 30); do pgrep -f "$EXE" >/dev/null && break; sleep 1; done
+          sleep 25
+          echo "--- processes"; pgrep -fl "$EXE" || { echo "::error::app is not running"; exit 1; }
+          screencapture -x out/shots/01-opened.png
+          osascript -e 'tell application "System Events" to get {name, position, size} of every window of (first process whose bundle identifier is "'"$BUNDLE_ID"'")' 2>&1 || true
+
+      - name: Registration with the InnoDesk server
+        run: |
+          set -uo pipefail
+          sleep 20
+          LOGDIR=$(find "$HOME/Library/Logs" -maxdepth 1 -iname '*desk*' -type d | head -1)
+          echo "log dir: $LOGDIR"; ls -la "$LOGDIR" || true
+          cp -R "$LOGDIR" out/logs 2>/dev/null || true
+          ALL=$(find "$LOGDIR" -name '*.log' -exec cat {} + 2>/dev/null)
+          echo "$ALL" | grep -E 'start rendezvous mediator|start (udp|tcp)|register|keep_alive|UUID|NOT_DEPLOYED|error|ERROR|panic' | head -60
+          echo "$ALL" | grep -q 'start rendezvous mediator' || echo "::warning::rendezvous mediator not seen in the log"
+          echo "--- device id (throwaway runner)"
+          CFG=$(find "$HOME/Library/Preferences" -maxdepth 2 -iname '*desk*.toml' | grep -v '2\.toml\|_' | head -1)
+          echo "config: $CFG"; grep -E "^(id|enc_id) " "$CFG" || true
+          screencapture -x out/shots/02-after-registration.png
+
+      - name: Hold for a connection test
+        if: ${{ inputs.hold_minutes > 0 }}
+        run: |
+          n=${{ inputs.hold_minutes }}; [ "$n" -gt 30 ] && n=30
+          for i in $(seq 1 "$n"); do
+            sleep 60
+            screencapture -x "out/shots/hold-$(printf %02d "$i").png"
+            echo "minute $i: $(pgrep -f "$EXE" | wc -l | tr -d ' ') app process(es)"
+          done
+          LOGDIR=$(find "$HOME/Library/Logs" -maxdepth 1 -iname '*desk*' -type d | head -1)
+          rm -rf out/logs; cp -R "$LOGDIR" out/logs 2>/dev/null || true
+
+      - name: Quit leaves nothing running
+        run: |
+          osascript -e "quit app id \"$BUNDLE_ID\"" || true
+          sleep 8
+          if pgrep -fl "$EXE"; then
+            echo "::warning::app processes still running after Quit (listed above)"
+          else
+            echo "no InnoDesk process left after Quit"
+          fi
+          launchctl list | grep -iE 'innodesk|rustdesk|innobrains' || echo "no launch agents/daemons registered"
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: macos-smoke-${{ matrix.runner }}
+          retention-days: 1  # public repo
+          path: out/
+          if-no-files-found: warn
